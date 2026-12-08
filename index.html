@@ -1107,34 +1107,149 @@
       user-select: none;
     }
 
-    .multiple-landing-count {
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      text-align: center;
-      font-size: 0.8rem;
+    .ml-edit-btn {
+      font-size: 0.7rem;
       font-weight: 500;
-      color: #fff9ea;
-      caret-color: #fff9ea;
-      background: #2b2118;
-      border: 1px solid #2b2118;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(43, 33, 24, 0.35);
+      background: transparent;
+      color: #2b2118;
+      cursor: pointer;
+    }
+
+    .ml-edit-btn:hover {
+      background: rgba(43, 33, 24, 0.08);
+    }
+
+    .ml-close-btn {
+      /* 20px circle centred exactly on the card's 16px top-right corner arc:
+         offset = 10 - (16 - 16/√2) = 5.31px outside each edge */
+      position: absolute;
+      top: -5.31px;
+      right: -5.31px;
+      z-index: 3;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 249, 234, 0.35);
       border-radius: 50%;
-      outline: none;
-      cursor: text;
+      background: #2b2118;
+      color: #fff9ea;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(43, 33, 24, 0.35);
+    }
+
+    .ml-close-btn:hover {
+      background: #5a5a5a;
+    }
+
+    .ml-apply-row {
+      display: flex;
+      justify-content: flex-end;
+      padding: 0.5rem calc(0.7rem + 1px) 0;
+    }
+
+    .ml-tick-btn {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 50%;
+      background: #4e7a4a;
+      color: #fff9ea;
+      cursor: pointer;
+    }
+
+    .ml-tick-btn:hover {
+      background: #3f6339;
+    }
+
+    .ml-row {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
       box-sizing: border-box;
+      height: 34px;
+      margin: 0;
+      padding: 0;
+      line-height: 1;
+      border-bottom: 1px solid rgba(43, 33, 24, 0.15);
+    }
+
+    .ml-row:last-child {
+      border-bottom: none;
+    }
+
+    .ml-row label.no-emboss {
+      margin-bottom: 0;
+      padding-left: 0;
+      flex: 0 0 auto;
+      line-height: 1.4;
+      overflow: visible;
+    }
+
+    .ml-leader {
+      flex: 1 1 auto;
+      align-self: center;
+      height: 0;
+      min-width: 10px;
+      border-top: 1px dotted rgba(43, 33, 24, 0.45);
+    }
+
+    .ml-times {
+      flex: 0 0 auto;
+      font-size: 0.8rem;
+      line-height: 1;
+      color: #2b2118;
+    }
+
+    .ml-row input.text-input {
+      width: 26px;
+      height: 26px;
+      flex: 0 0 26px;
+      padding: 0;
+      border-radius: 50%;
+      text-align: center;
+      font-size: 0.7rem;
+      caret-color: #2b2118;
+      cursor: text;
       -moz-appearance: textfield;
       appearance: textfield;
     }
 
-    .multiple-landing-count::-webkit-outer-spin-button,
-    .multiple-landing-count::-webkit-inner-spin-button {
+    .ml-row input.text-input::-webkit-outer-spin-button,
+    .ml-row input.text-input::-webkit-inner-spin-button {
       -webkit-appearance: none;
       margin: 0;
     }
 
-    .multiple-landing-count:focus {
-      border-color: #5a5a5a;
-      box-shadow: 0 0 0 2px rgba(90, 90, 90, 0.2);
+    /* Floating, blurred overlay for the multiple landing popup */
+    #multiLandingModal {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 9999;
+      background: rgba(43, 33, 24, 0.10);
+      backdrop-filter: blur(10px) saturate(0.9);
+      -webkit-backdrop-filter: blur(10px) saturate(0.9);
+    }
+
+    #multiLandingModal .route-container {
+      position: relative;
+      box-shadow: 0 18px 50px rgba(43, 33, 24, 0.28) !important;
+    }
+
+    body.ml-open {
+      overflow: hidden;
     }
 
     .gentle-btn::before {
@@ -1566,7 +1681,7 @@
         <div class="clear-checkbox-container">
           <input type="checkbox" id="multipleLandingCheckbox" autocomplete="off">
           <label for="multipleLandingCheckbox" class="checkbox-label">Multiple landing</label>
-          <input type="text" inputmode="numeric" id="multipleLandingCount" class="multiple-landing-count" value="2" autocomplete="off" style="display: none;">
+          <button type="button" id="mlEditBtn" class="ml-edit-btn" style="display: none;">Edit</button>
         </div>
       </div>
       <div class="right-group">
@@ -1715,6 +1830,47 @@
   </div>
 </div>
 
+</div>
+
+<!-- Multiple landing popup (floating overlay outside the card, blurs the page behind it) -->
+<div id="multiLandingModal" class="modal" style="display: none;">
+  <div class="flight-form" style="padding: 0 2rem; max-width: 290px; margin: 0 auto;">
+    <div class="form-row ml-popup">
+      <button type="button" class="ml-close-btn" id="mlCancelBtn" title="Cancel" aria-label="Cancel">
+        <svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg>
+      </button>
+      <div class="route-container">
+        <div class="route-header">
+          <span style="flex: 0 0 100%; text-align: center; display: block;">Multiple Landing</span>
+        </div>
+        <div class="route-list">
+          <div class="form-row ml-row">
+            <label class="no-emboss ml-label" for="mlLandingInput">Landing</label>
+            <span class="ml-leader" aria-hidden="true"></span>
+            <span class="ml-times" aria-hidden="true">×</span>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="text-input" id="mlLandingInput" value="2" style="text-align: center !important;">
+          </div>
+          <div class="form-row ml-row">
+            <label class="no-emboss ml-label" for="mlNightLandingInput">Night Landing</label>
+            <span class="ml-leader" aria-hidden="true"></span>
+            <span class="ml-times" aria-hidden="true">×</span>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="text-input" id="mlNightLandingInput" value="0" style="text-align: center !important;">
+          </div>
+          <div class="form-row ml-row">
+            <label class="no-emboss ml-label" for="mlNightTakeoffInput">Night Take-off</label>
+            <span class="ml-leader" aria-hidden="true"></span>
+            <span class="ml-times" aria-hidden="true">×</span>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="text-input" id="mlNightTakeoffInput" value="0" style="text-align: center !important;">
+          </div>
+        </div>
+      </div>
+      <div class="ml-apply-row">
+        <button type="button" class="ml-tick-btn" id="mlApplyBtn" title="Apply" aria-label="Apply">
+          <svg width="14" height="14" viewBox="0 0 640 640" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M550.6 186.6C563.1 199.1 563.1 219.4 550.6 231.9L280.6 501.9C268.1 514.4 247.8 514.4 235.3 501.9L90.6 357.2C78.1 344.7 78.1 324.4 90.6 311.9C103.1 299.4 123.4 299.4 135.9 311.9L258 434L505.4 186.6C517.9 174.1 538.2 174.1 550.7 186.6z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <footer class="footnote"><img src="https://counter6.optistats.ovh/private/freecounterstat.php?c=bab2dgcczjec8k36ln4u464dnfgztdmg" border="0" title="free hit counter code" alt="free hit counter code" style="height: 9px; width: auto; display: block;"> FlightCostEngine  •  Version Snowfall 2026</footer>
@@ -3668,12 +3824,11 @@
     
     let ldg = Math.ceil(mtow * rate);
     const mlCheckbox = document.getElementById('multipleLandingCheckbox');
-    const mlCount = document.getElementById('multipleLandingCount');
     if (mlCheckbox && mlCheckbox.checked) {
-      let n = parseInt(mlCount && mlCount.value, 10);
-      if (isNaN(n)) n = 2;
+      const mlLandingInput = document.getElementById('mlLandingInput');
+      let n = parseInt(mlLandingInput && mlLandingInput.value, 10);
+      if (isNaN(n) || n < 0) n = 2;
       n = Math.floor(n);
-      if (n < 0) n = 0;
       ldg *= n;
     }
     return ldg;
@@ -3687,8 +3842,20 @@
     if (isNaN(mtow) || isNaN(rate) || mtow <= 0) {
       return "NIL";
     }
+
+    // Unit night landing charge = 30% of a single landing charge.
+    const unit = Math.ceil(mtow * rate * 0.3);
+
+    // When multiple landing is selected, multiply by the night-landing count.
+    const mlCheckbox = document.getElementById('multipleLandingCheckbox');
+    if (mlCheckbox && mlCheckbox.checked) {
+      const input = document.getElementById('mlNightLandingInput');
+      let n = parseInt(input && input.value, 10);
+      if (isNaN(n) || n < 0) n = 0;
+      return unit * Math.floor(n);
+    }
     
-    return Math.ceil(mtow * rate * 0.3);
+    return unit;
   }
 
   function calculateNTKOF() {
@@ -3699,8 +3866,20 @@
     if (isNaN(mtow) || isNaN(rate) || mtow <= 0) {
       return "NIL";
     }
+
+    // Unit night take-off charge = 30% of a single landing charge.
+    const unit = Math.ceil(mtow * rate * 0.3);
+
+    // When multiple landing is selected, multiply by the night take-off count.
+    const mlCheckbox = document.getElementById('multipleLandingCheckbox');
+    if (mlCheckbox && mlCheckbox.checked) {
+      const input = document.getElementById('mlNightTakeoffInput');
+      let n = parseInt(input && input.value, 10);
+      if (isNaN(n) || n < 0) n = 0;
+      return unit * Math.floor(n);
+    }
     
-    return Math.ceil(mtow * rate * 0.3);
+    return unit;
   }
 
   function calculateSEC() {
@@ -4527,45 +4706,144 @@
   waypointInput.addEventListener('click', (e) => { e.stopPropagation(); showWaypointDropdown(); });
   rateInput.addEventListener('click', (e) => { e.stopPropagation(); showRateDropdown(); });
 
-  // Multiple landing: show/hide the landings count input and recalculate
+  // Multiple landing: open a popup to capture landing / night-landing / night take-off counts
   const mlCheckbox = document.getElementById('multipleLandingCheckbox');
-  const mlCount = document.getElementById('multipleLandingCount');
-  if (mlCheckbox && mlCount) {
+  const mlEditBtn = document.getElementById('mlEditBtn');
+  const multiLandingModal = document.getElementById('multiLandingModal');
+  const mlLandingInput = document.getElementById('mlLandingInput');
+  const mlNightLandingInput = document.getElementById('mlNightLandingInput');
+  const mlNightTakeoffInput = document.getElementById('mlNightTakeoffInput');
+  const ML_DEFAULTS = { landing: 2, nightLanding: 0, nightTakeoff: 0 };
+  let mlOpenedFromCheck = false;
+  let mlSnapshot = { ...ML_DEFAULTS };
+
+  const clampMlCount = (value, fallback) => {
+    let n = parseInt(value, 10);
+    if (isNaN(n) || n < 0) n = fallback;
+    return Math.floor(n);
+  };
+
+  // These are text inputs (so the caret can sit after the digit like a normal
+  // field); keep them digits-only, max 3 characters.
+  [mlLandingInput, mlNightLandingInput, mlNightTakeoffInput].filter(Boolean).forEach((inp) => {
+    inp.addEventListener('input', () => {
+      const cleaned = inp.value.replace(/[^\d]/g, '').slice(0, 3);
+      if (cleaned !== inp.value) inp.value = cleaned;
+    });
+  });
+
+  function openMultiLandingModal() {
+    if (!multiLandingModal) return;
+    // Snapshot the applied values so Cancel can discard any edits.
+    mlSnapshot = {
+      landing: mlLandingInput ? mlLandingInput.value : ML_DEFAULTS.landing,
+      nightLanding: mlNightLandingInput ? mlNightLandingInput.value : ML_DEFAULTS.nightLanding,
+      nightTakeoff: mlNightTakeoffInput ? mlNightTakeoffInput.value : ML_DEFAULTS.nightTakeoff
+    };
+    document.body.classList.add('ml-open');
+    // Make the modal readable/focusable up-front; .modal is visibility:hidden
+    // until .show lands, which would block the caret from appearing.
+    multiLandingModal.style.visibility = 'visible';
+    multiLandingModal.style.display = 'flex';
+    setTimeout(() => multiLandingModal.classList.add('show'), 100);
+    // Focus the first field so a blinking caret immediately signals "editable".
+    // Place the caret after the current digit (natural writing position).
+    if (mlLandingInput) {
+      mlLandingInput.focus({ preventScroll: true });
+      const end = mlLandingInput.value.length;
+      try { mlLandingInput.setSelectionRange(end, end); } catch (e) { /* not fatal */ }
+    }
+  }
+
+  function closeMultiLandingModal() {
+    if (!multiLandingModal) return;
+    multiLandingModal.classList.remove('show');
+    setTimeout(() => {
+      multiLandingModal.style.display = 'none';
+      // Drop the inline visibility override so the next open can fade again.
+      multiLandingModal.style.visibility = '';
+      document.body.classList.remove('ml-open');
+    }, 400);
+  }
+
+  function resetMultiLandingValues() {
+    if (mlLandingInput) mlLandingInput.value = ML_DEFAULTS.landing;
+    if (mlNightLandingInput) mlNightLandingInput.value = ML_DEFAULTS.nightLanding;
+    if (mlNightTakeoffInput) mlNightTakeoffInput.value = ML_DEFAULTS.nightTakeoff;
+  }
+
+  if (mlCheckbox && multiLandingModal) {
     // Unchecked by default on open (also overrides any browser-restored state)
     mlCheckbox.checked = false;
-    mlCount.style.display = 'none';
+    if (mlEditBtn) mlEditBtn.style.display = 'none';
+
     mlCheckbox.addEventListener('change', () => {
-      mlCount.style.display = mlCheckbox.checked ? 'inline-block' : 'none';
       if (mlCheckbox.checked) {
-        mlCount.focus();
-        const len = mlCount.value.length;
-        mlCount.setSelectionRange(len, len);
+        if (mlEditBtn) mlEditBtn.style.display = 'inline-block';
+        mlOpenedFromCheck = true;
+        openMultiLandingModal();
+      } else {
+        if (mlEditBtn) mlEditBtn.style.display = 'none';
+        closeMultiLandingModal();
+        recalculateCharges();
       }
-      recalculateCharges();
     });
-    // Block decimal separators, signs and exponent keys (whole numbers only)
-    mlCount.addEventListener('keydown', (e) => {
-      if (['.', ',', 'e', 'E', '+', '-'].includes(e.key)) {
+
+    if (mlEditBtn) {
+      mlEditBtn.addEventListener('click', (e) => {
         e.preventDefault();
+        e.stopPropagation();
+        mlOpenedFromCheck = false;
+        openMultiLandingModal();
+      });
+    }
+
+    function applyMultiLanding() {
+      if (mlLandingInput) mlLandingInput.value = clampMlCount(mlLandingInput.value, ML_DEFAULTS.landing);
+      if (mlNightLandingInput) mlNightLandingInput.value = clampMlCount(mlNightLandingInput.value, ML_DEFAULTS.nightLanding);
+      if (mlNightTakeoffInput) mlNightTakeoffInput.value = clampMlCount(mlNightTakeoffInput.value, ML_DEFAULTS.nightTakeoff);
+      mlOpenedFromCheck = false;
+      closeMultiLandingModal();
+      recalculateCharges();
+    }
+
+    function cancelMultiLanding() {
+      if (mlOpenedFromCheck) {
+        // Cancelled straight after checking: revert to unchecked and defaults.
+        mlCheckbox.checked = false;
+        if (mlEditBtn) mlEditBtn.style.display = 'none';
+        resetMultiLandingValues();
+      } else {
+        // Cancelled from Edit: restore the previously applied values.
+        if (mlLandingInput) mlLandingInput.value = mlSnapshot.landing;
+        if (mlNightLandingInput) mlNightLandingInput.value = mlSnapshot.nightLanding;
+        if (mlNightTakeoffInput) mlNightTakeoffInput.value = mlSnapshot.nightTakeoff;
       }
-    });
-    // Keep digits only while editing; allow clearing the field (clamped to >=2 on commit)
-    mlCount.addEventListener('input', () => {
-      let v = mlCount.value;
-      const dot = v.indexOf('.');
-      if (dot !== -1) v = v.substring(0, dot);
-      v = v.replace(/[^0-9]/g, '');
-      if (v !== mlCount.value) mlCount.value = v;
+      mlOpenedFromCheck = false;
+      closeMultiLandingModal();
       recalculateCharges();
-    });
-    // On commit, normalize to a whole number (empty falls back to 2)
-    mlCount.addEventListener('change', () => {
-      let n = parseInt(mlCount.value, 10);
-      if (isNaN(n)) n = 2;
-      n = Math.floor(n);
-      if (n < 0) n = 0;
-      mlCount.value = n.toString();
-      recalculateCharges();
+    }
+
+    const mlApplyBtn = document.getElementById('mlApplyBtn');
+    if (mlApplyBtn) {
+      mlApplyBtn.addEventListener('click', applyMultiLanding);
+    }
+
+    const mlCancelBtn = document.getElementById('mlCancelBtn');
+    if (mlCancelBtn) {
+      mlCancelBtn.addEventListener('click', cancelMultiLanding);
+    }
+
+    // Enter applies, Escape cancels while the popup is open.
+    multiLandingModal.addEventListener('keydown', (e) => {
+      if (multiLandingModal.style.display === 'none') return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyMultiLanding();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        cancelMultiLanding();
+      }
     });
   }
   waypointInput.addEventListener('input', () => {
@@ -4646,15 +4924,26 @@
     // Reset manual distance entry flag
     distanceManuallyEntered = false;
 
-    // Reset multiple landing checkbox
+    // Reset multiple landing checkbox and popup values
     const multipleLandingCheckbox = document.getElementById('multipleLandingCheckbox');
     if (multipleLandingCheckbox) {
       multipleLandingCheckbox.checked = false;
     }
-    const multipleLandingCount = document.getElementById('multipleLandingCount');
-    if (multipleLandingCount) {
-      multipleLandingCount.value = '2';
-      multipleLandingCount.style.display = 'none';
+    const mlEditBtnReset = document.getElementById('mlEditBtn');
+    if (mlEditBtnReset) {
+      mlEditBtnReset.style.display = 'none';
+    }
+    const mlLandingReset = document.getElementById('mlLandingInput');
+    if (mlLandingReset) {
+      mlLandingReset.value = '2';
+    }
+    const mlNightLandingReset = document.getElementById('mlNightLandingInput');
+    if (mlNightLandingReset) {
+      mlNightLandingReset.value = '0';
+    }
+    const mlNightTakeoffReset = document.getElementById('mlNightTakeoffInput');
+    if (mlNightTakeoffReset) {
+      mlNightTakeoffReset.value = '0';
     }
 
     // Reset all route rows to only the first empty row
