@@ -1548,7 +1548,8 @@
     #calculateBtn:hover, #modalCopyBtn:hover { background: #5a5a5a !important; color: #fff9ea !important; }
     .dropdown-list { background: #fbf6e9 !important; border: var(--stroke) solid var(--line) !important; box-shadow: 0 8px 24px rgba(43, 33, 24, 0.14) !important; }
     .dropdown-list li { background: transparent !important; border-bottom: 1px solid rgba(43, 33, 24, 0.12) !important; }
-    .dropdown-list li:hover { background: rgba(90, 90, 90, 0.18) !important; }
+    /* Hovered item gets the active journey row's orange left bar */
+    .dropdown-list li:hover { background: rgba(90, 90, 90, 0.18) !important; box-shadow: inset 4px 0 0 var(--rust) !important; }
     .dropdown-list li .waypoint-code, .dropdown-list li .aircraft-code, .dropdown-list li .aircraft-weight { color: #6b6b6b !important; }
     .add-route-btn { background: transparent !important; border: var(--stroke) solid rgba(43, 33, 24, 0.45) !important; color: rgba(43, 33, 24, 0.55) !important; }
     .add-route-btn:hover { background: var(--rust) !important; border-color: transparent !important; color: #fff !important; }
