@@ -723,31 +723,38 @@
       opacity: 0.6;
     }
 
-    /* Delete charge button styling */
+    /* Remove / add charge buttons: borderless solid circles, both the same size */
     .delete-charge-btn {
-      background: rgba(255, 255, 255, 0.3);
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      color: #dc2626;
-      font-size: 1rem;
-      font-weight: 400;
+      background: var(--rust);
+      border: none;
+      color: var(--on-ink);
       width: 22px;
       height: 22px;
       border-radius: 50%;
       cursor: pointer;
       opacity: 0;
       visibility: hidden;
-      transition: all 0.2s ease;
-      display: flex;
+      transition: background-color 0.2s ease, color 0.2s ease,
+                  transform 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       padding: 0;
       margin: 0 4px;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      flex-shrink: 0;
+      box-sizing: border-box;
       z-index: 1;
     }
 
-    .charge-row:hover .delete-charge-btn {
+    .delete-charge-btn svg {
+      display: block;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+    }
+
+    .charge-row:hover .delete-charge-btn,
+    .delete-charge-btn:focus-visible {
       opacity: 1;
       visibility: visible;
     }
@@ -757,19 +764,23 @@
       background: transparent;
     }
 
+    /* Remove charge: solid rust circle, revealed when the row is hovered */
     .delete-charge-btn:hover {
-      background: rgba(220, 38, 38, 0.2);
-      border-color: rgba(220, 38, 38, 0.3);
-      color: #dc2626;
+      background: #c45525;
+      color: var(--on-ink);
       transform: scale(1.1);
+      box-shadow: 0 3px 8px rgba(43, 33, 24, 0.18);
     }
 
-    .charge-row.deleted {
-      opacity: 0.4;
+    .delete-charge-btn:focus-visible {
+      outline: 2px solid rgba(43, 33, 24, 0.45);
+      outline-offset: 2px;
     }
 
+    /* Removed charge: fade the text but keep the restore control at full strength */
+    .charge-row.deleted .result-label,
     .charge-row.deleted .result-value {
-      color: #6b6b6b;
+      color: rgba(43, 33, 24, 0.45);
     }
 
     .result-label {
@@ -779,23 +790,30 @@
       text-shadow: 0 1px 1px rgba(255, 255, 255, 0.3);
     }
 
+    /* Add charge back: solid grey, matching the muted text of the removed row */
     .charge-row.deleted .delete-charge-btn {
       opacity: 1 !important;
       visibility: visible;
       z-index: 10;
-      background: rgba(34, 197, 94, 0.85);
+      background: rgba(43, 33, 24, 0.45);
       border: none;
-      color: #ffffff;
-      font-weight: 700;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      color: var(--on-ink);
     }
 
     .charge-row.deleted .delete-charge-btn:hover {
-      background: rgba(34, 197, 94, 1);
+      background: rgba(43, 33, 24, 0.6);
       border: none;
-      color: #ffffff;
-      transform: scale(1.2);
-      box-shadow: 0 6px 16px rgba(34, 197, 94, 0.5);
+      color: var(--on-ink);
+      transform: scale(1.1);
+      box-shadow: 0 3px 8px rgba(43, 33, 24, 0.18);
+    }
+
+    /* Touch devices have no hover: keep the controls visible */
+    @media (hover: none) {
+      .delete-charge-btn {
+        opacity: 1;
+        visibility: visible;
+      }
     }
 
     /* Route waypoints list - horizontal row layout */
@@ -4091,14 +4109,12 @@
       const addBtn = row.querySelector('.delete-charge-btn');
       if (excludedCharges.has(chargeId)) {
         row.classList.add('deleted');
-        addBtn.innerHTML = '<svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 1V11M1 6H11" stroke="#303841" stroke-width="2.5" stroke-linecap="round"/></svg>';
+        addBtn.innerHTML = '<svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 1V11M1 6H11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
         addBtn.title = 'Add charge';
-        addBtn.style.background = 'rgba(224, 234, 252, 0.8)';
       } else {
         row.classList.remove('deleted');
-        addBtn.innerHTML = '<svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+        addBtn.innerHTML = '<svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.7 1.7L10.3 10.3M10.3 1.7L1.7 10.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
         addBtn.title = 'Remove charge';
-        addBtn.style.background = 'rgba(207, 222, 243, 0.8)';
       }
     });
     
@@ -5162,9 +5178,8 @@
       row.classList.remove('deleted');
       const btn = row.querySelector('.delete-charge-btn');
       if (btn) {
-        btn.innerHTML = '<svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+        btn.innerHTML = '<svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.7 1.7L10.3 10.3M10.3 1.7L1.7 10.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
         btn.title = 'Remove charge';
-        btn.style.background = 'rgba(207, 222, 243, 0.8)';
       }
     });
     
@@ -5581,13 +5596,16 @@ ${htmlTable}
   }
   setDefaultDatetimes();
 
-  // Add event listeners for delete charge buttons
-  document.querySelectorAll('.delete-charge-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const chargeId = btn.dataset.charge;
-      toggleChargeExclusion(chargeId);
-    });
+  // Remove / add charge buttons.
+  // The modal markup is parsed AFTER this script, so querySelectorAll() at this
+  // point finds nothing. Use event delegation on the document so the buttons
+  // work whenever they are parsed or re-rendered.
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest ? e.target.closest('.delete-charge-btn') : null;
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggleChargeExclusion(btn.dataset.charge);
   });
 
   // Initialize clear button visibility
@@ -5595,7 +5613,7 @@ ${htmlTable}
   renderRoute();
   setActiveRouteRow(0);
 
-</script><div id="blurLayer"></div><div id="resultsModal" class="modal" style="display: none;">
+</script><div id="blurLayer"></div><div id="blurLayer"></div><div id="resultsModal" class="modal" style="display: none;">
       <div class="flight-form" style="padding: 0 2rem;">
         <div class="form-row">
           <div class="route-container">
@@ -5608,28 +5626,28 @@ ${htmlTable}
                   <span class="result-label">Administration Fees</span>
                   <div style="display: flex; align-items: center; gap: 0.5rem;">
                     <span class="result-value" id="admCharge">100 USD</span>
-                    <button class="delete-charge-btn" data-charge="adm" title="Remove charge" style="background: rgba(207, 222, 243, 0.8);"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
+                    <button class="delete-charge-btn" data-charge="adm" title="Remove charge"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.7 1.7L10.3 10.3M10.3 1.7L1.7 10.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
                   </div>
                 </div>
                 <div class="charge-row" data-charge="anc" style="display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 1rem 0.35rem 30px; border-bottom: 1px solid rgba(200, 200, 200, 0.2);">
                   <span class="result-label">Air Navigation Charges</span>
                   <div style="display: flex; align-items: center; gap: 0.5rem;">
                     <span class="result-value" id="ancCharge">NIL</span>
-                    <button class="delete-charge-btn" data-charge="anc" title="Remove charge" style="background: rgba(207, 222, 243, 0.8);"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
+                    <button class="delete-charge-btn" data-charge="anc" title="Remove charge"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.7 1.7L10.3 10.3M10.3 1.7L1.7 10.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
                   </div>
                 </div>
                 <div class="charge-row" data-charge="stlf" style="display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 1rem 0.35rem 30px; border-bottom: 1px solid rgba(200, 200, 200, 0.2);">
                   <span class="result-label">Short Term Licencing Fees</span>
                   <div style="display: flex; align-items: center; gap: 0.5rem;">
                     <span class="result-value" id="stlfCharge">NIL</span>
-                    <button class="delete-charge-btn" data-charge="stlf" title="Remove charge" style="background: rgba(207, 222, 243, 0.8);"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
+                    <button class="delete-charge-btn" data-charge="stlf" title="Remove charge"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.7 1.7L10.3 10.3M10.3 1.7L1.7 10.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
                   </div>
                 </div>
                 <div class="charge-row" data-charge="saf" style="display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 1rem 0.35rem 30px;">
                   <span class="result-label">Safety Fees</span>
                   <div style="display: flex; align-items: center; gap: 0.5rem;">
                     <span class="result-value" id="safCharge">NIL</span>
-                    <button class="delete-charge-btn" data-charge="saf" title="Remove charge" style="background: rgba(207, 222, 243, 0.8);"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
+                    <button class="delete-charge-btn" data-charge="saf" title="Remove charge"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.7 1.7L10.3 10.3M10.3 1.7L1.7 10.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
                   </div>
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem 0.75rem 30px; margin-top: 0; border-top: 2px solid rgba(200, 200, 200, 0.4); background: rgba(90, 90, 90, 0.22); border-radius: 0 0 0.5rem 0.5rem;">
@@ -5655,42 +5673,42 @@ ${htmlTable}
                 <span class="result-label">Landing</span>
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                   <span class="result-value" id="ldgCharge">NIL</span>
-                  <button class="delete-charge-btn" data-charge="ldg" title="Remove charge" style="background: rgba(207, 222, 243, 0.8);"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
+                  <button class="delete-charge-btn" data-charge="ldg" title="Remove charge"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.7 1.7L10.3 10.3M10.3 1.7L1.7 10.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
                 </div>
               </div>
               <div class="charge-row" data-charge="nldg" style="display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 1rem 0.35rem 30px; border-bottom: 1px solid rgba(200, 200, 200, 0.2);">
                 <span class="result-label">Night Landing</span>
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                   <span class="result-value" id="nldgCharge">NIL</span>
-                  <button class="delete-charge-btn" data-charge="nldg" title="Remove charge" style="background: rgba(207, 222, 243, 0.8);"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
+                  <button class="delete-charge-btn" data-charge="nldg" title="Remove charge"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.7 1.7L10.3 10.3M10.3 1.7L1.7 10.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
                 </div>
               </div>
               <div class="charge-row" data-charge="ntkof" style="display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 1rem 0.35rem 30px; border-bottom: 1px solid rgba(200, 200, 200, 0.2);">
                 <span class="result-label">Night Take-off</span>
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                   <span class="result-value" id="ntkofCharge">NIL</span>
-                  <button class="delete-charge-btn" data-charge="ntkof" title="Remove charge" style="background: rgba(207, 222, 243, 0.8);"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
+                  <button class="delete-charge-btn" data-charge="ntkof" title="Remove charge"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.7 1.7L10.3 10.3M10.3 1.7L1.7 10.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
                 </div>
               </div>
               <div class="charge-row" data-charge="sec" style="display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 1rem 0.35rem 30px; border-bottom: 1px solid rgba(200, 200, 200, 0.2);">
                 <span class="result-label">Security Fees</span>
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                   <span class="result-value" id="secCharge">NIL</span>
-                  <button class="delete-charge-btn" data-charge="sec" title="Remove charge" style="background: rgba(207, 222, 243, 0.8);"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
+                  <button class="delete-charge-btn" data-charge="sec" title="Remove charge"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.7 1.7L10.3 10.3M10.3 1.7L1.7 10.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
                 </div>
               </div>
               <div class="charge-row" data-charge="pkg" style="display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 1rem 0.35rem 30px; border-bottom: 1px solid rgba(200, 200, 200, 0.2);">
                 <span class="result-label">Parking Charges</span>
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                   <span class="result-value" id="pkgCharge">NIL</span>
-                  <button class="delete-charge-btn" data-charge="pkg" title="Remove charge" style="background: rgba(207, 222, 243, 0.8);"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
+                  <button class="delete-charge-btn" data-charge="pkg" title="Remove charge"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.7 1.7L10.3 10.3M10.3 1.7L1.7 10.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
                 </div>
               </div>
               <div class="charge-row" data-charge="cute" style="display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 1rem 0.35rem 30px;">
                 <span class="result-label">Cute Charges</span>
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                   <span class="result-value" id="cuteCharge">NIL</span>
-                  <button class="delete-charge-btn" data-charge="cute" title="Remove charge" style="background: rgba(207, 222, 243, 0.8);"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
+                  <button class="delete-charge-btn" data-charge="cute" title="Remove charge"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.7 1.7L10.3 10.3M10.3 1.7L1.7 10.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
                 </div>
               </div>
               <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem 0.75rem 30px; margin-top: 0; border-top: 2px solid rgba(200, 200, 200, 0.4); background: rgba(90, 90, 90, 0.22); border-radius: 0 0 0.5rem 0.5rem;">
@@ -5728,6 +5746,7 @@ ${htmlTable}
       </div>
     </div>
   </div>
+
 
 
 
