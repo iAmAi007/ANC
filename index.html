@@ -1773,6 +1773,13 @@
     #processingModal * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     #processingModal:not(.show) * { transition: none !important; animation-play-state: paused !important; }
     #resultsModal { z-index: 9500; } /* sized to the card by placeResults() */
+    #resultsModal { background: #fbf6e9 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    /* Spinner on the Calculate button while it works */
+    #calculateBtn.calculating { position: relative; color: transparent !important; }
+    #calculateBtn.calculating::after { content: ""; position: absolute; top: 50%; left: 50%; width: 18px; height: 18px;
+      margin: -11px 0 0 -11px; border: 2px solid rgba(255, 249, 234, 0.35); border-top-color: #fff9ea;
+      border-radius: 50%; animation: calcSpin 0.7s linear infinite; }
+    @keyframes calcSpin { to { transform: rotate(360deg); } }
     #resultsModal * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     body.modal-open #mainContent > .flight-form > *:not(.modal) { opacity: 1; }
 
@@ -2044,58 +2051,7 @@
 </div>
 
     <!-- AI Processing Modal -->
-    <div id="processingModal" class="modal" style="display: none;" aria-hidden="true">
-      <div class="flight-form processing-shell" style="padding: 0 2rem; max-width: 420px; margin: 0 auto;">
-        <div class="form-row" style="margin-bottom: 0;">
-          <div class="route-container processing-card" role="status" aria-live="polite" aria-label="Calculation progress">
-            <div class="route-header processing-header">
-              <span class="processing-title" style="flex: 0 0 100%; text-align: center; display: block;">Crunching...</span>
-            </div>
-            <div class="route-list processing-steps" id="processingSteps">
-              <div class="p-step is-queued" data-step="0">
-                <div class="p-step-railcol" aria-hidden="true">
-                  <div class="p-node is-queued">1</div>
-                  <div class="p-rail"></div>
-                </div>
-                <div class="p-step-body">
-                  <p class="p-title">Reading flight inputs</p>
-                  <p class="p-meta">Waiting</p>
-                </div>
-              </div>
-              <div class="p-step is-queued" data-step="1">
-                <div class="p-step-railcol" aria-hidden="true">
-                  <div class="p-node is-queued">2</div>
-                  <div class="p-rail"></div>
-                </div>
-                <div class="p-step-body">
-                  <p class="p-title">Validating route &amp; timings</p>
-                  <p class="p-meta">Queued</p>
-                </div>
-              </div>
-              <div class="p-step is-queued" data-step="2">
-                <div class="p-step-railcol" aria-hidden="true">
-                  <div class="p-node is-queued">3</div>
-                  <div class="p-rail"></div>
-                </div>
-                <div class="p-step-body">
-                  <p class="p-title">Calculating charges</p>
-                  <p class="p-meta">Queued</p>
-                </div>
-              </div>
-              <div class="p-step is-queued" data-step="3">
-                <div class="p-step-railcol" aria-hidden="true">
-                  <div class="p-node is-queued">4</div>
-                </div>
-                <div class="p-step-body">
-                  <p class="p-title">Preparing results</p>
-                  <p class="p-meta">Waiting</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    
 
 <!-- Multiple landing popup (floating overlay outside the card, blurs the page behind it) -->
 <div id="multiLandingModal" class="modal" style="display: none;">
@@ -5393,7 +5349,8 @@
       top: `${r.top + window.scrollY}px`, left: `${r.left + window.scrollX}px`,
       width: `${r.width}px`, height: `${r.height}px`
     };
-    Object.assign(document.getElementById('resultsModal').style, box);
+    Object.assign(document.getElementById('resultsModal').style, box,
+      { height: 'auto', minHeight: box.height, bottom: 'auto', borderRadius: getComputedStyle(card).borderRadius });
     Object.assign(document.getElementById('blurLayer').style, box,
       { borderRadius: getComputedStyle(card).borderRadius });
   }
@@ -5403,7 +5360,7 @@
     const modal = document.getElementById('resultsModal');
     if (!modal) return;
     // Keep inputs hidden behind results; preserve original results backdrop/styling.
-    document.body.classList.add('modal-open', 'blur-on');
+    document.body.classList.add('modal-open');
     document.body.classList.remove('ml-open'); // page can scroll, as before
     placeResults();
     modal.style.display = 'flex';
@@ -5430,142 +5387,44 @@
   // Place crunching.mp3 next to this HTML file (or update the path below).
   const CALCULATE_SOUND_URL = 'crunching.mp3';
   let calculateSound;
+  // Plays the sound and resolves when it finishes (1.2s fallback if it can't play)
   function playCalculateSound() {
-    if (!CALCULATE_SOUND_URL) return;
-    try {
-      if (!calculateSound || calculateSound.src !== new URL(CALCULATE_SOUND_URL, window.location.href).href) {
-        calculateSound = new Audio(CALCULATE_SOUND_URL);
-        calculateSound.preload = 'auto';
-        calculateSound.volume = 0.55;
-      }
-      calculateSound.currentTime = 0;
-      const p = calculateSound.play();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
-    } catch (_) {
-      // Ignore audio playback errors (missing file / blocked playback)
-    }
-  }
-
-  const processingStepsConfig = [
-    { title: 'Reading flight inputs',      done: 'Inputs captured',  queued: 'Waiting' },
-    { title: 'Validating route & timings', done: 'Checks complete',  queued: 'Queued'  },
-    { title: 'Calculating charges',        done: 'Charges applied',  queued: 'Queued'  },
-    { title: 'Preparing results',          done: 'Ready',            queued: 'Waiting' }
-  ];
-
-  function getProcessingSteps() {
-    const modal = document.getElementById('processingModal');
-    return modal ? Array.from(modal.querySelectorAll('.p-step')) : [];
-  }
-
-  function renderProcessingStep(stepEl, index, state) {
-    const config = processingStepsConfig[index] || { title: `Step ${index + 1}`, done: 'Done', queued: 'Queued' };
-    const node = stepEl.querySelector('.p-node');
-    const meta = stepEl.querySelector('.p-meta');
-
-    stepEl.classList.remove('is-done', 'is-running', 'is-queued');
-    if (node) node.classList.remove('is-done', 'is-running', 'is-queued');
-
-    if (state === 'done') {
-      stepEl.classList.add('is-done');
-      if (node) {
-        node.classList.add('is-done');
-        node.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="display:block;"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      }
-      if (meta) meta.textContent = config.done;
-    } else if (state === 'running') {
-      stepEl.classList.add('is-running');
-      if (node) { node.classList.add('is-running'); node.textContent = ''; }
-      if (meta) meta.textContent = 'Running...';
-    } else {
-      stepEl.classList.add('is-queued');
-      if (node) { node.classList.add('is-queued'); node.textContent = String(index + 1); }
-      if (meta) meta.textContent = config.queued;
-    }
-  }
-
-  function resetProcessingSteps() {
-    getProcessingSteps().forEach((stepEl, i) => renderProcessingStep(stepEl, i, 'queued'));
-  }
-
-  function showProcessingModal() {
-    const modal = document.getElementById('processingModal');
-    if (!modal) return;
-    resetProcessingSteps();
-    placeResults();
-    // Blur the card behind the processing window.
-    document.body.classList.add('ml-open', 'blur-on');
-    modal.style.display = 'flex';
-    // force reflow so transition runs
-    void modal.offsetWidth;
-    modal.classList.add('show');
-  }
-
-  function hideProcessingModal({ keepBackdrop = false, keepPageHidden = false } = {}) {
-    const modal = document.getElementById('processingModal');
-    if (!modal) return Promise.resolve();
-    modal.classList.remove('show');
-    if (!keepPageHidden) document.body.classList.remove('blur-on');
     return new Promise(resolve => {
-      setTimeout(() => {
-        if (!modal.classList.contains('show')) modal.style.display = 'none';
-        const resultsOpen = document.getElementById('resultsModal')?.classList.contains('show');
-        const multiOpen = document.getElementById('multiLandingModal')?.classList.contains('show');
-        if (!keepBackdrop && !multiOpen) document.body.classList.remove('ml-open');
-        // If results are not taking over, also restore page visibility.
-        if (!keepBackdrop && !keepPageHidden && !resultsOpen && !multiOpen) document.body.classList.remove('modal-open');
-        resolve();
-      }, 260);
+      const fallback = () => setTimeout(resolve, 1200);
+      if (!CALCULATE_SOUND_URL) return fallback();
+      try {
+        if (!calculateSound || calculateSound.error) {
+          calculateSound = new Audio(CALCULATE_SOUND_URL);
+          calculateSound.volume = 0.55;
+        }
+        let timer;
+        const done = () => { clearTimeout(timer); calculateSound.onended = null; resolve(); };
+        calculateSound.onended = done;
+        calculateSound.currentTime = 0;
+        timer = setTimeout(done, 10000); // never leave the button stuck
+        calculateSound.play().catch(() => { clearTimeout(timer); fallback(); });
+      } catch (_) {
+        fallback();
+      }
     });
-  }
-
-  function setProcessingStep(index) {
-    const steps = getProcessingSteps();
-    steps.forEach((stepEl, i) => {
-      if (i < index) renderProcessingStep(stepEl, i, 'done');
-      else if (i === index) renderProcessingStep(stepEl, i, 'running');
-      else renderProcessingStep(stepEl, i, 'queued');
-    });
-  }
-
-  function finishProcessingSteps() {
-    getProcessingSteps().forEach((stepEl, i) => renderProcessingStep(stepEl, i, 'done'));
   }
 
   function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
   async function runProcessingThenShowResults() {
-    const runId = ++processingRunId;
     const btn = document.getElementById('calculateBtn');
-    if (btn) { btn.disabled = true; btn.style.pointerEvents = 'none'; btn.style.opacity = '0.75'; }
+    const card = document.getElementById('mainContent');
+    btn.disabled = true;
+    card.style.pointerEvents = 'none'; // no edits while calculating
+    btn.classList.add('calculating');
+    btn.setAttribute('aria-busy', 'true');
+    await playCalculateSound();
 
-    const stepDurations = [650, 750, 850, 550];
-    const minTotalMs = 2200;
-    const startedAt = performance.now();
-
-    showProcessingModal();
-    for (let i = 0; i < stepDurations.length; i++) {
-      if (runId !== processingRunId) return; // cancelled/superseded
-      if (i === 0) playCalculateSound();
-      setProcessingStep(i);
-      await sleep(stepDurations[i]);
-    }
-    if (runId !== processingRunId) return;
-    finishProcessingSteps();
-
-    // Keep the "agent run" feel consistent (and avoid a too-fast flash on quick devices)
-    const elapsed = performance.now() - startedAt;
-    const remaining = Math.max(900, minTotalMs - elapsed); // pause on the completed steps
-    await sleep(remaining);
-    if (runId !== processingRunId) return;
-
-    // Fade out the processing window, then fade in the results (one at a time).
-    document.body.classList.add('modal-open'); // hide the form so it doesn't reappear before results
-    await hideProcessingModal({ keepBackdrop: true, keepPageHidden: true }); // finish this fade first
-    if (runId !== processingRunId) return;
+    btn.classList.remove('calculating');
+    btn.removeAttribute('aria-busy');
+    btn.disabled = false;
+    card.style.pointerEvents = '';
     showModal();
-
-    if (btn) { btn.disabled = false; btn.style.pointerEvents = ''; btn.style.opacity = ''; }
   }
 
   // Function to copy results as formatted table for MS Word
