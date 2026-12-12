@@ -693,7 +693,9 @@
       opacity: 0.6;
     }
 
-    /* Remove / add charge buttons: borderless solid circles, both the same size */
+    /* Remove / add charge buttons: borderless solid circles, both the same size.
+       Hidden by default: only the charge row under the pointer (or keyboard focus)
+       reveals its own control. */
     .delete-charge-btn {
       background: var(--rust);
       border: none;
@@ -704,6 +706,7 @@
       cursor: pointer;
       opacity: 0;
       visibility: hidden;
+      pointer-events: none;
       transition: background-color 0.2s ease, color 0.2s ease,
                   transform 0.2s ease, box-shadow 0.2s ease;
       display: inline-flex;
@@ -723,10 +726,12 @@
       pointer-events: none;
     }
 
+    /* Reveal only the control belonging to the hovered / focused charge row */
     .charge-row:hover .delete-charge-btn,
     .delete-charge-btn:focus-visible {
       opacity: 1;
       visibility: visible;
+      pointer-events: auto;
     }
 
     /* TCAA / TAA rows: line separators instead of alternating row colours */
@@ -764,6 +769,7 @@
     .charge-row.deleted .delete-charge-btn {
       opacity: 1 !important;
       visibility: visible;
+      pointer-events: auto;
       z-index: 10;
       background: rgba(43, 33, 24, 0.45);
       border: none;
@@ -778,12 +784,11 @@
       box-shadow: 0 3px 8px rgba(43, 33, 24, 0.18);
     }
 
-    /* Touch devices have no hover: keep the controls visible */
-    @media (hover: none) {
-      .delete-charge-btn {
-        opacity: 1;
-        visibility: visible;
-      }
+    /* Touch devices have no hover: reveal one row's control at a time (tap the row) */
+    .charge-row.touch-reveal .delete-charge-btn {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     /* Route waypoints list - horizontal row layout */
@@ -3762,6 +3767,7 @@
         addBtn.title = 'Add charge';
       } else {
         row.classList.remove('deleted');
+        row.classList.remove('touch-reveal');
         addBtn.innerHTML = '<svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.7 1.7L10.3 10.3M10.3 1.7L1.7 10.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
         addBtn.title = 'Remove charge';
       }
@@ -4708,6 +4714,7 @@
     // Reset row styling + reset icons to "Remove charge"
     document.querySelectorAll('.charge-row').forEach(row => {
       row.classList.remove('deleted');
+      row.classList.remove('touch-reveal');
       const btn = row.querySelector('.delete-charge-btn');
       if (btn) {
         btn.innerHTML = '<svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.7 1.7L10.3 10.3M10.3 1.7L1.7 10.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
@@ -5073,6 +5080,23 @@ ${htmlTable}
     e.preventDefault();
     e.stopPropagation();
     toggleChargeExclusion(btn.dataset.charge);
+  });
+
+  // Touch devices have no hover, so reveal a single charge row's control when
+  // that row is tapped. Only real touches count, so a mouse click on a hybrid
+  // device (or the remove button itself) never pins the icon on screen.
+  let lastPointerType = null;
+  document.addEventListener('pointerdown', (e) => { lastPointerType = e.pointerType; }, true);
+  document.addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('.delete-charge-btn')) return;
+    const isTouch = lastPointerType === 'touch' ||
+      (!lastPointerType && window.matchMedia && window.matchMedia('(hover: none)').matches);
+    if (!isTouch) return;
+    const row = e.target.closest ? e.target.closest('.charge-row') : null;
+    document.querySelectorAll('.charge-row.touch-reveal').forEach((r) => {
+      if (r !== row) r.classList.remove('touch-reveal');
+    });
+    if (row) row.classList.add('touch-reveal');
   });
 
   // Initialize clear button visibility
