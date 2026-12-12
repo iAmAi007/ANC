@@ -442,26 +442,51 @@
       transform: scale(1.1);
     }
 
+    /* Journey tabs: one tab per journey; the headers share a row and only the
+       active journey's waypoint list is expanded underneath. */
     .route-rows-container {
+      position: relative;
       display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 0.35rem;
+      padding-top: 0;
+    }
+
+    /* Light strip behind the full tab row (measured in JS so wrapped tabs are covered) */
+    .route-rows-container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--journey-tabs-height, 0px);
+      background: rgba(90, 90, 90, 0.08);
+      border-bottom: 1px solid rgba(43, 33, 24, 0.08);
+      pointer-events: none;
+      z-index: 0;
     }
 
     .route-row {
-      position: relative;
+      display: contents;
     }
 
     .route-row-header {
+      order: 1;
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 1;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.6rem 1rem;
+      gap: 0.65rem;
+      padding: 0.35rem 0.7rem;
       background: rgba(43, 33, 24, 0.045);
+      border: 1px solid transparent;
       border-radius: 0;
-      margin-bottom: 0.3rem;
+      margin-bottom: 0;
       cursor: pointer;
-      transition: background 0.2s ease, box-shadow 0.2s ease;
+      transition: background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
     .route-row-header:hover {
@@ -470,44 +495,30 @@
 
     .route-row.active .route-row-header {
       background: rgba(90, 90, 90, 0.18);
-      box-shadow: inset 3px 0 0 #d9622b;
+      border-color: rgba(43, 33, 24, 0.18);
+      box-shadow: inset 0 -2px 0 #d9622b;
     }
 
     .route-row.active .route-row-label {
       font-weight: 600;
     }
 
-    .route-row.active .route-row-label::after {
-      content: '';
-      display: inline-block;
-      width: 5px;
-      height: 5px;
-      margin-left: 0.5rem;
-      margin-right: 16px;
-      border-radius: 50%;
-      vertical-align: middle;
-      background: rgba(43, 33, 24, 0.14);
-      box-shadow: 8px 0 0 rgba(43, 33, 24, 0.14), 16px 0 0 rgba(43, 33, 24, 0.14);
-      animation: rowDotWave 1.2s infinite ease-in-out;
+    /* Only the active journey's list takes up space below the tab row */
+    .route-rows-container .route-row .route-list {
+      order: 2;
+      flex: 1 1 100%;
+      width: 100%;
+      min-width: 0;
     }
 
-    @keyframes rowDotWave {
-      0%, 100% {
-        background: rgba(43, 33, 24, 0.14);
-        box-shadow: 8px 0 0 rgba(43, 33, 24, 0.14), 16px 0 0 rgba(43, 33, 24, 0.14);
-      }
-      25% {
-        background: #d9622b;
-        box-shadow: 8px 0 0 rgba(43, 33, 24, 0.14), 16px 0 0 rgba(43, 33, 24, 0.14);
-      }
-      50% {
-        background: rgba(43, 33, 24, 0.14);
-        box-shadow: 8px 0 0 #d9622b, 16px 0 0 rgba(43, 33, 24, 0.14);
-      }
-      75% {
-        background: rgba(43, 33, 24, 0.14);
-        box-shadow: 8px 0 0 rgba(43, 33, 24, 0.14), 16px 0 0 #d9622b;
-      }
+    .route-rows-container .route-row:not(.active) .route-list {
+      display: none;
+    }
+
+    /* A lone Journey 1 tab stays hidden until its first waypoint exists. As soon
+       as a second journey is added, the tab row is always shown. */
+    .route-rows-container:not(:has(.route-row:nth-child(2))):not(:has(.route-item)) .route-row-header {
+      display: none;
     }
 
     @keyframes ancBlink {
@@ -535,10 +546,10 @@
       background: var(--terra);
       border: var(--stroke) solid transparent;
       color: #fff;
-      width: 24px;
-      height: 24px;
-      min-width: 24px;
-      min-height: 24px;
+      width: 12px;
+      height: 12px;
+      min-width: 12px;
+      min-height: 12px;
       border-radius: 50%;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -553,8 +564,8 @@
 
     .remove-route-btn svg {
       display: block;
-      width: 10.8px;
-      height: 10.8px;
+      width: 6px;
+      height: 6px;
       pointer-events: none;
     }
 
@@ -1371,9 +1382,9 @@
     .text-input::placeholder, .dropdown-input::placeholder, #intlPassengersInput::placeholder, #localPassengersInput::placeholder { color: #6b6b6b !important; opacity: 1 !important; }
     .route-container { background: rgba(220, 207, 178, 0.55) !important; border: var(--stroke) solid var(--line) !important; box-shadow: none !important; }
     .route-header { background: rgba(90, 90, 90, 0.22) !important; border-bottom: var(--stroke) solid var(--line) !important; color: var(--ink) !important; }
-    .route-row-header { background: rgba(90, 90, 90, 0.08) !important; }
+    .route-row-header { background: rgba(90, 90, 90, 0.08) !important; border-color: transparent !important; }
     .route-row-header:hover { background: rgba(90, 90, 90, 0.16) !important; }
-    .route-row.active .route-row-header { background: rgba(90, 90, 90, 0.22) !important; box-shadow: inset 4px 0 0 var(--rust) !important; }
+    .route-row.active .route-row-header { background: rgba(90, 90, 90, 0.22) !important; border-color: rgba(43, 33, 24, 0.22) !important; box-shadow: inset 0 -2px 0 var(--rust) !important; }
     .charge-row { background: transparent !important; }
     .charge-row:has(+ .charge-row) { border-bottom: 1px solid rgba(43, 33, 24, 0.15) !important; }
     .charge-row:not(:has(+ .charge-row)) { border-bottom: none !important; }
@@ -3829,7 +3840,9 @@
 
   // Route row management functions
   function addRouteRow() {
-    const newId = routeRows.length;
+    // IDs are never reused, so removing a journey and adding another cannot
+    // collide with an existing row/list element.
+    const newId = routeRows.reduce((max, row) => Math.max(max, row.id), -1) + 1;
     routeRows.push({ id: newId, waypoints: [] });
 
     const newRow = document.createElement('div');
@@ -3856,11 +3869,8 @@
     const removeBtn = document.getElementById(`removeRouteBtn${newId}`);
     removeBtn.addEventListener('click', () => removeRouteRow(newId));
 
-    // Show remove button for first row if there are now multiple rows
-    if (routeRows.length > 1) {
-      const firstRemoveBtn = document.getElementById('removeRouteBtn0');
-      if (firstRemoveBtn) firstRemoveBtn.style.display = 'flex';
-    }
+    // Keep tab labels and remove controls in sync (label numbers follow order)
+    updateRouteRowLabels();
 
     // Set the new row as active
     setActiveRouteRow(newId);
@@ -3881,14 +3891,8 @@
       activeRouteRowId = routeRows[0].id;
     }
 
-    // Update labels and reassign IDs if needed
+    // Update labels and remove-button visibility for the remaining tabs
     updateRouteRowLabels();
-
-    // Hide remove button for first row if there's only one row left
-    if (routeRows.length === 1) {
-      const firstRemoveBtn = document.getElementById('removeRouteBtn0');
-      if (firstRemoveBtn) firstRemoveBtn.style.display = 'none';
-    }
 
     // Update active row styling and distance
     setActiveRouteRow(activeRouteRowId);
@@ -3902,6 +3906,10 @@
         if (label) label.textContent = `Journey ${index + 1}`;
       }
     });
+    // A journey can only be removed while at least one other journey remains
+    routeRowsContainer.querySelectorAll('.remove-route-btn').forEach(btn => {
+      btn.style.display = routeRows.length > 1 ? 'flex' : 'none';
+    });
   }
 
   function setActiveRouteRow(rowId) {
@@ -3910,6 +3918,24 @@
       el.classList.toggle('active', el.id === `routeRow${rowId}`);
     });
     updateDistanceField();
+    updateJourneyTabStrip();
+  }
+
+  // Size the light strip behind the tab row to the visible journey tabs,
+  // including any wrapped rows.
+  function updateJourneyTabStrip() {
+    const headers = [...routeRowsContainer.querySelectorAll('.route-row-header')]
+      .filter(header => getComputedStyle(header).display !== 'none');
+    const top = routeRowsContainer.getBoundingClientRect().top;
+    const bottom = headers.reduce((max, header) => {
+      return Math.max(max, header.getBoundingClientRect().bottom);
+    }, top);
+    routeRowsContainer.style.setProperty('--journey-tabs-height', `${Math.max(0, bottom - top)}px`);
+  }
+
+  window.addEventListener('resize', updateJourneyTabStrip);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(updateJourneyTabStrip);
   }
 
   function getRouteListElement(rowId) {
@@ -4061,6 +4087,7 @@
     });
 
     refreshUndefinedCoordWarning();
+    updateJourneyTabStrip();
   }
 
   // Coordinate parsing helper functions
