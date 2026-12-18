@@ -189,16 +189,11 @@
     }
 
     #rateInput::placeholder,
-    #exchangeRateInput::placeholder {
-      color: #6b6b6b;
-      opacity: 0.8;
-      font-weight: 400;
-    }
-
+    #exchangeRateInput::placeholder,
     #intlPassengersInput::placeholder,
     #localPassengersInput::placeholder {
-      color: #a9a29a;
-      opacity: 1;
+      color: #6b6b6b;
+      opacity: 0.8;
       font-weight: 400;
     }
 
@@ -415,9 +410,8 @@
       letter-spacing: 0.3px;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
       border-radius: 1rem 1rem 0 0;
-      position: relative;
-      overflow: visible;
     }
+
     .add-route-btn { background: transparent; border: var(--stroke) solid rgba(43, 33, 24, 0.45); color: rgba(43, 33, 24, 0.55);
       width: 24px;
       height: 24px;
@@ -793,7 +787,7 @@
 
     .result-label {
       color: #2b2118;
-      font-weight: 400;
+      font-weight: 500;
       font-size: 0.95rem;
       text-shadow: 0 1px 1px rgba(255, 255, 255, 0.3);
     }
@@ -1332,7 +1326,7 @@
     .result-label {
       font-size: 0.875rem;
       color: #2b2118;
-      font-weight: 400;
+      font-weight: 500;
     }
 
     .result-value {
@@ -1355,75 +1349,7 @@
       --terra:   var(--rust);
       --line:    rgba(43, 33, 24, 0.25);
       --stroke:  1.5px;
-      /* One-color family theme variant (warm rust/amber) */
-      --ui-hue: 0deg;
-      --ui-sat: 1;
-      --ui-contrast: 1;
-      --ui-bright: 1;
-      --ui-color: #FF3B30;
     }
-
-    /* Uniform theme controls: hue picker plus full white-to-black intensity */
-    .page-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background-color: #c9b99a;
-      background-image: linear-gradient(180deg, #b8a98a 0%, #cfc0a0 55%, #f4ecd8 100%);
-      background-repeat: no-repeat;
-      background-size: 100% 100%;
-      background-position: center bottom, center;
-      background-attachment: fixed;
-    }
-    #mainContent, .footnote, .space, #resultsModal, #blurLayer, #multiLandingModal,
-    .page-bg, body::before, body::after {
-      filter: hue-rotate(var(--ui-hue)) saturate(var(--ui-sat))
-              contrast(var(--ui-contrast)) brightness(var(--ui-bright));
-    }
-    .action-buttons .theme-slider-slot {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex: 1 1 126px;
-      min-width: 77px;
-      max-width: 182px;
-    }
-    .theme-slider-slot #themeColorSlider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 8px;
-      margin: 0;
-      border-radius: 999px;
-      border: var(--stroke) solid var(--line);
-      background: linear-gradient(90deg,
-        #FF452D 0%, #FF7A18 25%, #FFB300 50%, #7FC21F 75%, #26C774 100%);
-      box-shadow: inset 0 1px 2px rgba(43, 33, 24, 0.18);
-      cursor: pointer;
-    }
-    .theme-slider-slot #themeColorSlider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #fff9ea;
-      border: 2px solid var(--ui-color, #d9622b);
-      box-shadow: 0 1px 3px rgba(43, 33, 24, 0.28);
-    }
-    .theme-slider-slot #themeColorSlider::-moz-range-thumb {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #fff9ea;
-      border: 2px solid var(--ui-color, #d9622b);
-      box-shadow: 0 1px 3px rgba(43, 33, 24, 0.28);
-    }
-    @media (max-width: 640px) {
-      .action-buttons .theme-slider-slot { flex: 1 1 100%; max-width: none; order: 3; }
-    }
-
     body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNYXggc2xpY2UiPjxwYXRoIGQ9Ik0wIDc0MFE4MDAgNjEwIDE2MDAgNzQwVjkwMEgwWiIgZmlsbD0iIzJiMjExOCIgZmlsbC1vcGFjaXR5PSIuMTYiLz48cGF0aCBkPSJNMCA4MTBRODAwIDcyMCAxNjAwIDgxMFY5MDBIMFoiIGZpbGw9IiNmZmY5ZWEiIGZpbGwtb3BhY2l0eT0iLjU1Ii8+PGVsbGlwc2UgY3g9IjE3MCIgY3k9Ijg1MCIgcng9IjcwIiByeT0iMjAiIGZpbGw9IiMyYjIxMTgiIGZpbGwtb3BhY2l0eT0iLjE2Ii8+PGVsbGlwc2UgY3g9IjM5MCIgY3k9IjgwMCIgcng9IjMwIiByeT0iOCIgZmlsbD0iIzJiMjExOCIgZmlsbC1vcGFjaXR5PSIuMTYiLz48ZWxsaXBzZSBjeD0iMTIzMCIgY3k9IjgwNSIgcng9IjQ1IiByeT0iMTMiIGZpbGw9IiMyYjIxMTgiIGZpbGwtb3BhY2l0eT0iLjE2Ii8+PGVsbGlwc2UgY3g9IjE0MzAiIGN5PSI4NjIiIHJ4PSI4NSIgcnk9IjI0IiBmaWxsPSIjMmIyMTE4IiBmaWxsLW9wYWNpdHk9Ii4xNiIvPjxlbGxpcHNlIGN4PSI2MTAiIGN5PSI4NzIiIHJ4PSIzNSIgcnk9IjEwIiBmaWxsPSIjMmIyMTE4IiBmaWxsLW9wYWNpdHk9Ii4xNiIvPjwvc3ZnPg=="); opacity: .10; mix-blend-mode: multiply; }
     .card {
       background: rgba(251, 246, 233, 0.92);
@@ -1469,8 +1395,7 @@
       -webkit-appearance: none;
       margin: 0;
     }
-    .text-input::placeholder, .dropdown-input::placeholder { color: #6b6b6b !important; opacity: 1 !important; }
-    #intlPassengersInput::placeholder, #localPassengersInput::placeholder { color: #a39c92 !important; opacity: 1 !important; }
+    .text-input::placeholder, .dropdown-input::placeholder, #intlPassengersInput::placeholder, #localPassengersInput::placeholder { color: #6b6b6b !important; opacity: 1 !important; }
     .route-container { background: rgba(220, 207, 178, 0.55) !important; border: var(--stroke) solid var(--line) !important; box-shadow: none !important; }
     .route-header { background: rgba(90, 90, 90, 0.22) !important; border-bottom: var(--stroke) solid var(--line) !important; color: var(--ink) !important; }
     .route-row-header { background: rgba(90, 90, 90, 0.08) !important; border-color: transparent !important; }
@@ -1548,17 +1473,7 @@
     #multiLandingModal { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
     /* Exit as one piece: box and text share a single fade */
     #resultsModal { z-index: 9500; } /* sized to the card by placeResults() */
-    #resultsModal {
-      background-color: #fbf6e9 !important;
-      background-image:
-        linear-gradient(to right, rgba(43, 33, 24, 0.022) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(43, 33, 24, 0.022) 1px, transparent 1px) !important;
-      background-size: 8px 8px !important;
-      background-position: 0 0 !important;
-      background-repeat: repeat !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
+    #resultsModal { background: #fbf6e9 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     /* Loading dots on the Calculate button while it works (same wave as the active journey row) */
     #calculateBtn.calculating { position: relative; color: transparent !important; }
     #calculateBtn.calculating::after { content: ""; position: absolute; top: 50%; left: 50%; width: 5px; height: 5px;
@@ -1601,95 +1516,6 @@
     @keyframes rock { from { transform: rotate(-12deg) translateY(0); } to { transform: rotate(8deg) translateY(-8px); } }
     @keyframes hover { 0%, 100% { transform: translate(0, 0); } 15% { transform: translate(0, -5px); } 30% { transform: translate(0, 0); } 45% { transform: translate(34px, -10px) rotate(6deg); } 60% { transform: translate(34px, -5px); } 75% { transform: translate(34px, -10px); } 90% { transform: translate(0, 0) rotate(-6deg); } }
     @media (prefers-reduced-motion: reduce) { .space *, .sp { animation: none !important; } .shoot { display: none; } }
-
-    /* ===== 8px layout grid — main card only =====
-       Every size, gap and padding below is a multiple of --u (8px).
-       The faint background grid uses 8px cells (1 x --u) and is origin-aligned
-       with the card's 32px padding, so content edges land exactly on grid lines. */
-    #mainContent {
-      --u: 8px;
-      box-sizing: border-box;
-      max-width: 624px;            /* 560px content width = 70 grid cells */
-      padding: 32px;
-      border: 0;                   /* frame is drawn inset so it never shifts the grid */
-      box-shadow: inset 0 0 0 var(--stroke) var(--line), 0 10px 30px rgba(43, 33, 24, 0.14);
-      background-image:
-        linear-gradient(to right, rgba(43, 33, 24, 0.022) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(43, 33, 24, 0.022) 1px, transparent 1px);
-      background-size: 8px 8px;
-      background-position: 0 0;
-      background-repeat: repeat;
-    }
-
-    /* Rows: 24px label (incl. 8px gap below) + 48px field, 24px between rows */
-    #mainContent .form-row { margin-bottom: 24px; }
-    #mainContent .form-row > label {
-      height: 24px;
-      line-height: 24px;
-      margin-bottom: 8px;
-      padding-left: 16px;
-    }
-    #mainContent .text-input,
-    #mainContent .datetime-input,
-    #mainContent .dropdown-input {
-      height: 48px;
-      padding-top: 0;
-      padding-bottom: 0;
-      box-sizing: border-box;
-    }
-
-    /* Panels: frame drawn inside (no border width) so box math stays on the 8px grid */
-    #mainContent .route-container {
-      border: 0 !important;
-      box-shadow: inset 0 0 0 var(--stroke) var(--line) !important;
-      overflow: visible;
-    }
-    #mainContent .route-header {
-      box-sizing: border-box;
-      height: 40px;
-      padding: 0 16px;
-      border-bottom: 0 !important;
-      box-shadow: inset 0 calc(-1 * var(--stroke)) 0 var(--line) !important;
-      overflow: visible;
-    }
-    #mainContent .route-list {
-      padding: 16px;
-      min-height: 64px;       /* 16 + 32 + 16 */
-    }
-    #mainContent .route-list.rates-list .text-input,
-    #mainContent .route-list.rates-list .dropdown-input { height: 40px; margin: 0; }
-    #mainContent .route-rows-container .route-list { gap: 8px; }
-    #mainContent .empty-route { padding: 0; line-height: 32px; }
-
-    /* Journey tabs: 32px tall, 104px wide (13 x 8) */
-    #mainContent .route-row-header {
-      box-sizing: border-box;
-      height: 32px;
-      width: 104px;
-      padding: 0 12px;
-    }
-    #mainContent .route-rows-container { gap: 0; }
-    #mainContent .route-item { min-height: 32px; box-sizing: border-box; padding: 0 12px; }
-
-    /* Paired rows (MTOW/Distance, Arrival/Departure) */
-    #mainContent .datetime-stack { column-gap: 16px; margin-bottom: 24px; }
-    #mainContent .datetime-stack .form-row,
-    #mainContent .datetime-stack .form-row:last-child { margin-bottom: 0; }
-
-    /* Footer actions: 48px controls, 32px above */
-    #mainContent .action-buttons { margin: 8px 0 0; gap: 16px; }
-    #mainContent .action-buttons .left-group,
-    #mainContent .action-buttons .right-group { gap: 16px; }
-    #mainContent .gentle-btn {
-      box-sizing: border-box;
-      height: 48px;
-      padding: 0 24px;
-    }
-    #mainContent #clearBtn { width: 48px; padding: 0; border-radius: 50%; }
-    /* Rate / passenger fields: 104px wide (13 x 8) to match the grid */
-    #mainContent #exchangeRateInput,
-    #mainContent #intlPassengersInput,
-    #mainContent #localPassengersInput { width: 104px !important; }
   </style>
 </head>
 <body>
@@ -1821,7 +1647,6 @@
           <button type="button" id="mlEditBtn" class="ml-edit-btn" style="display: none;">Edit</button>
         </div>
       </div>
-      <div class="theme-slider-slot" id="themeSliderSlot"></div>
       <div class="right-group">
         <button class="gentle-btn" id="calculateBtn">Calculate</button>
         <button class="gentle-btn" id="clearBtn" title="Clear">
@@ -1881,7 +1706,7 @@
   </div>
 </div>
 
-<footer class="footnote"><img src="https://counter6.optistats.ovh/private/freecounterstat.php?c=bab2dgcczjec8k36ln4u464dnfgztdmg" border="0" title="free hit counter code" alt="free hit counter code" style="height: 9px; width: auto; display: block;"> FlightCostEngine  •  Space Version • 2026</footer>
+<footer class="footnote"><img src="./FlightCostEngine_files/freecounterstat.php" border="0" title="free hit counter code" alt="free hit counter code" style="height: 9px; width: auto; display: block;"> FlightCostEngine  •  Space Version • 2026</footer>
 
 <script>
   // Aircraft dataset
@@ -4966,108 +4791,6 @@
     // Show AI processing sequence, then reveal results
     runProcessingThenShowResults();
   });
-
-  // Theme control: inline color slider between Multiple landing and Calculate
-  (function initThemeAdjuster() {
-    const root = document.documentElement;
-    const COLOR_KEY = 'fce-ui-color';
-    const INTENSITY_T = -1;                // fixed -100%
-
-    const COLOR_STOPS = [
-      { p: 0,   rgb: [255,  69,  45] }, // #FF452D
-      { p: 25,  rgb: [255, 122,  24] }, // #FF7A18
-      { p: 50,  rgb: [255, 179,   0] }, // #FFB300
-      { p: 75,  rgb: [127, 194,  31] }, // #7FC21F
-      { p: 100, rgb: [ 38, 199, 116] }  // #26C774
-    ];
-
-    function colorAt(v) {
-      let a = COLOR_STOPS[0];
-      let b = COLOR_STOPS[COLOR_STOPS.length - 1];
-      for (let i = 0; i < COLOR_STOPS.length - 1; i++) {
-        if (v >= COLOR_STOPS[i].p && v <= COLOR_STOPS[i + 1].p) {
-          a = COLOR_STOPS[i];
-          b = COLOR_STOPS[i + 1];
-          break;
-        }
-      }
-      const span = b.p - a.p || 1;
-      const t = (v - a.p) / span;
-      const rgb = a.rgb.map((c, i) => Math.round(c + (b.rgb[i] - c) * t));
-      const hex = '#' + rgb.map(c => c.toString(16).padStart(2, '0')).join('').toUpperCase();
-      return { rgb, hex };
-    }
-
-    function rgbToHsl(rgb) {
-      const [r, g, b] = rgb.map(v => v / 255);
-      const max = Math.max(r, g, b);
-      const min = Math.min(r, g, b);
-      const l = (max + min) / 2;
-      let h = 0;
-      let s = 0;
-      if (max !== min) {
-        const d = max - min;
-        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0));
-        else if (max === g) h = ((b - r) / d + 2);
-        else h = ((r - g) / d + 4);
-        h *= 60;
-      }
-      return { h, s, l };
-    }
-
-    function baseFromColor(c) {
-      const hsl = rgbToHsl(colorAt(c).rgb);
-      return {
-        hue: hsl.h,
-        sat: Math.min(1, hsl.s * 1.12),
-        contrast: 1.04,
-        bright: 1 - (1 - hsl.l) * 0.10
-      };
-    }
-
-    function applyTheme() {
-      const base = baseFromColor(currentColor);
-      const sat = Math.max(0.001, base.sat * (1 + INTENSITY_T * 0.35));
-      const bright = Math.max(0.001, base.bright * (1 - INTENSITY_T * 0.10));
-
-      root.style.setProperty('--ui-color', colorAt(currentColor).hex);
-      root.style.setProperty('--ui-hue', base.hue.toFixed(1) + 'deg');
-      root.style.setProperty('--ui-sat', sat.toFixed(3));
-      root.style.setProperty('--ui-contrast', base.contrast.toFixed(3));
-      root.style.setProperty('--ui-bright', bright.toFixed(3));
-      // The slider inherits this same filter, so it displays the actual
-      // applied colors at the fixed -100% intensity.
-    }
-
-    // Fresh tab/session starts at the left; refreshes keep the user's position
-    const savedColor = Number(sessionStorage.getItem(COLOR_KEY));
-    let currentColor = Number.isFinite(savedColor) && savedColor >= 0 && savedColor <= 100 ? savedColor : 0;
-    applyTheme();
-
-    if (!document.querySelector('.page-bg')) {
-      const bg = document.createElement('div');
-      bg.className = 'page-bg';
-      document.body.prepend(bg);
-    }
-
-    const colorSlider = document.createElement('input');
-    colorSlider.id = 'themeColorSlider';
-    colorSlider.type = 'range';
-    colorSlider.min = '0';
-    colorSlider.max = '100';
-    colorSlider.step = '1';
-    colorSlider.value = String(currentColor);
-    colorSlider.setAttribute('aria-label', 'Adjust theme color');
-    const slot = document.getElementById('themeSliderSlot');
-    (slot || document.body).appendChild(colorSlider);
-
-    colorSlider.addEventListener('input', () => {
-      currentColor = Number(colorSlider.value);
-      applyTheme();
-      sessionStorage.setItem(COLOR_KEY, String(currentColor));
-    });
-  })();
 
   // Modal functions
   // Full-screen overlays must sit outside the card to blur the whole page
