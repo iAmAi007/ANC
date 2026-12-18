@@ -1355,7 +1355,75 @@
       --terra:   var(--rust);
       --line:    rgba(43, 33, 24, 0.25);
       --stroke:  1.5px;
+      /* One-color family theme variant (warm rust/amber) */
+      --ui-hue: 0deg;
+      --ui-sat: 1;
+      --ui-contrast: 1;
+      --ui-bright: 1;
+      --ui-color: #FF3B30;
     }
+
+    /* Uniform theme controls: hue picker plus full white-to-black intensity */
+    .page-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background-color: #c9b99a;
+      background-image: linear-gradient(180deg, #b8a98a 0%, #cfc0a0 55%, #f4ecd8 100%);
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      background-position: center bottom, center;
+      background-attachment: fixed;
+    }
+    #mainContent, .footnote, .space, #resultsModal, #blurLayer, #multiLandingModal,
+    .page-bg, body::before, body::after {
+      filter: hue-rotate(var(--ui-hue)) saturate(var(--ui-sat))
+              contrast(var(--ui-contrast)) brightness(var(--ui-bright));
+    }
+    .action-buttons .theme-slider-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 126px;
+      min-width: 77px;
+      max-width: 182px;
+    }
+    .theme-slider-slot #themeColorSlider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      margin: 0;
+      border-radius: 999px;
+      border: var(--stroke) solid var(--line);
+      background: linear-gradient(90deg,
+        #FF452D 0%, #FF7A18 25%, #FFB300 50%, #7FC21F 75%, #26C774 100%);
+      box-shadow: inset 0 1px 2px rgba(43, 33, 24, 0.18);
+      cursor: pointer;
+    }
+    .theme-slider-slot #themeColorSlider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff9ea;
+      border: 2px solid var(--ui-color, #d9622b);
+      box-shadow: 0 1px 3px rgba(43, 33, 24, 0.28);
+    }
+    .theme-slider-slot #themeColorSlider::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fff9ea;
+      border: 2px solid var(--ui-color, #d9622b);
+      box-shadow: 0 1px 3px rgba(43, 33, 24, 0.28);
+    }
+    @media (max-width: 640px) {
+      .action-buttons .theme-slider-slot { flex: 1 1 100%; max-width: none; order: 3; }
+    }
+
     body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNYXggc2xpY2UiPjxwYXRoIGQ9Ik0wIDc0MFE4MDAgNjEwIDE2MDAgNzQwVjkwMEgwWiIgZmlsbD0iIzJiMjExOCIgZmlsbC1vcGFjaXR5PSIuMTYiLz48cGF0aCBkPSJNMCA4MTBRODAwIDcyMCAxNjAwIDgxMFY5MDBIMFoiIGZpbGw9IiNmZmY5ZWEiIGZpbGwtb3BhY2l0eT0iLjU1Ii8+PGVsbGlwc2UgY3g9IjE3MCIgY3k9Ijg1MCIgcng9IjcwIiByeT0iMjAiIGZpbGw9IiMyYjIxMTgiIGZpbGwtb3BhY2l0eT0iLjE2Ii8+PGVsbGlwc2UgY3g9IjM5MCIgY3k9IjgwMCIgcng9IjMwIiByeT0iOCIgZmlsbD0iIzJiMjExOCIgZmlsbC1vcGFjaXR5PSIuMTYiLz48ZWxsaXBzZSBjeD0iMTIzMCIgY3k9IjgwNSIgcng9IjQ1IiByeT0iMTMiIGZpbGw9IiMyYjIxMTgiIGZpbGwtb3BhY2l0eT0iLjE2Ii8+PGVsbGlwc2UgY3g9IjE0MzAiIGN5PSI4NjIiIHJ4PSI4NSIgcnk9IjI0IiBmaWxsPSIjMmIyMTE4IiBmaWxsLW9wYWNpdHk9Ii4xNiIvPjxlbGxpcHNlIGN4PSI2MTAiIGN5PSI4NzIiIHJ4PSIzNSIgcnk9IjEwIiBmaWxsPSIjMmIyMTE4IiBmaWxsLW9wYWNpdHk9Ii4xNiIvPjwvc3ZnPg=="); opacity: .10; mix-blend-mode: multiply; }
     .card {
       background: rgba(251, 246, 233, 0.92);
@@ -1753,6 +1821,7 @@
           <button type="button" id="mlEditBtn" class="ml-edit-btn" style="display: none;">Edit</button>
         </div>
       </div>
+      <div class="theme-slider-slot" id="themeSliderSlot"></div>
       <div class="right-group">
         <button class="gentle-btn" id="calculateBtn">Calculate</button>
         <button class="gentle-btn" id="clearBtn" title="Clear">
@@ -4897,6 +4966,108 @@
     // Show AI processing sequence, then reveal results
     runProcessingThenShowResults();
   });
+
+  // Theme control: inline color slider between Multiple landing and Calculate
+  (function initThemeAdjuster() {
+    const root = document.documentElement;
+    const COLOR_KEY = 'fce-ui-color';
+    const INTENSITY_T = -1;                // fixed -100%
+
+    const COLOR_STOPS = [
+      { p: 0,   rgb: [255,  69,  45] }, // #FF452D
+      { p: 25,  rgb: [255, 122,  24] }, // #FF7A18
+      { p: 50,  rgb: [255, 179,   0] }, // #FFB300
+      { p: 75,  rgb: [127, 194,  31] }, // #7FC21F
+      { p: 100, rgb: [ 38, 199, 116] }  // #26C774
+    ];
+
+    function colorAt(v) {
+      let a = COLOR_STOPS[0];
+      let b = COLOR_STOPS[COLOR_STOPS.length - 1];
+      for (let i = 0; i < COLOR_STOPS.length - 1; i++) {
+        if (v >= COLOR_STOPS[i].p && v <= COLOR_STOPS[i + 1].p) {
+          a = COLOR_STOPS[i];
+          b = COLOR_STOPS[i + 1];
+          break;
+        }
+      }
+      const span = b.p - a.p || 1;
+      const t = (v - a.p) / span;
+      const rgb = a.rgb.map((c, i) => Math.round(c + (b.rgb[i] - c) * t));
+      const hex = '#' + rgb.map(c => c.toString(16).padStart(2, '0')).join('').toUpperCase();
+      return { rgb, hex };
+    }
+
+    function rgbToHsl(rgb) {
+      const [r, g, b] = rgb.map(v => v / 255);
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const l = (max + min) / 2;
+      let h = 0;
+      let s = 0;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0));
+        else if (max === g) h = ((b - r) / d + 2);
+        else h = ((r - g) / d + 4);
+        h *= 60;
+      }
+      return { h, s, l };
+    }
+
+    function baseFromColor(c) {
+      const hsl = rgbToHsl(colorAt(c).rgb);
+      return {
+        hue: hsl.h,
+        sat: Math.min(1, hsl.s * 1.12),
+        contrast: 1.04,
+        bright: 1 - (1 - hsl.l) * 0.10
+      };
+    }
+
+    function applyTheme() {
+      const base = baseFromColor(currentColor);
+      const sat = Math.max(0.001, base.sat * (1 + INTENSITY_T * 0.35));
+      const bright = Math.max(0.001, base.bright * (1 - INTENSITY_T * 0.10));
+
+      root.style.setProperty('--ui-color', colorAt(currentColor).hex);
+      root.style.setProperty('--ui-hue', base.hue.toFixed(1) + 'deg');
+      root.style.setProperty('--ui-sat', sat.toFixed(3));
+      root.style.setProperty('--ui-contrast', base.contrast.toFixed(3));
+      root.style.setProperty('--ui-bright', bright.toFixed(3));
+      // The slider inherits this same filter, so it displays the actual
+      // applied colors at the fixed -100% intensity.
+    }
+
+    // Fresh tab/session starts at the left; refreshes keep the user's position
+    const savedColor = Number(sessionStorage.getItem(COLOR_KEY));
+    let currentColor = Number.isFinite(savedColor) && savedColor >= 0 && savedColor <= 100 ? savedColor : 0;
+    applyTheme();
+
+    if (!document.querySelector('.page-bg')) {
+      const bg = document.createElement('div');
+      bg.className = 'page-bg';
+      document.body.prepend(bg);
+    }
+
+    const colorSlider = document.createElement('input');
+    colorSlider.id = 'themeColorSlider';
+    colorSlider.type = 'range';
+    colorSlider.min = '0';
+    colorSlider.max = '100';
+    colorSlider.step = '1';
+    colorSlider.value = String(currentColor);
+    colorSlider.setAttribute('aria-label', 'Adjust theme color');
+    const slot = document.getElementById('themeSliderSlot');
+    (slot || document.body).appendChild(colorSlider);
+
+    colorSlider.addEventListener('input', () => {
+      currentColor = Number(colorSlider.value);
+      applyTheme();
+      sessionStorage.setItem(COLOR_KEY, String(currentColor));
+    });
+  })();
 
   // Modal functions
   // Full-screen overlays must sit outside the card to blur the whole page
