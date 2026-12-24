@@ -3631,7 +3631,7 @@
   function calculateSAF() {
     const intlPAX = parseInt(intlPassengersInput.value) || 0;
     const localPAX = parseInt(localPassengersInput.value) || 0;
-    const exchangeRate = parseFloat(exchangeRateInput.value) || 2680;
+    const exchangeRate = parseFloat(exchangeRateInput.value) || parseFloat(exchangeRateInput.defaultValue);
     
     if (intlPAX === 0 && localPAX === 0) {
       return "NIL";
@@ -3712,7 +3712,7 @@
   function calculateSEC() {
     const intlPAX = parseInt(intlPassengersInput.value) || 0;
     const localPAX = parseInt(localPassengersInput.value) || 0;
-    const exchangeRate = parseFloat(exchangeRateInput.value) || 2680;
+    const exchangeRate = parseFloat(exchangeRateInput.value) || parseFloat(exchangeRateInput.defaultValue);
     
     if (intlPAX === 0 && localPAX === 0) {
       return "NIL";
@@ -5447,7 +5447,9 @@ ${htmlTable}
   fetch('https://raw.githubusercontent.com/iamai007/ANC/main/rate.json', { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .then(function (d) {
-      if (typed || !(d.rate > 1000 && d.rate < 10000)) return;
+      if (!(d.rate > 1000 && d.rate < 10000)) return;
+      box.defaultValue = d.rate; // used when the field is left empty
+      if (typed) return;
       box.value = d.rate;
       box.dispatchEvent(new Event('input', { bubbles: true })); box.dispatchEvent(new Event('change', { bubbles: true }));
       var old = new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10) > d.to;
