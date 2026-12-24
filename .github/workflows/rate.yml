@@ -1,7 +1,7 @@
 name: Update exchange rate
 on:
   schedule:
-    - cron: "15 */6 * * *"
+    - cron: "15 5 1-10,25-31 * *"   # 08:15 Tanzania time, 25th to 10th
   workflow_dispatch:
 permissions:
   contents: write
