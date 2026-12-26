@@ -1395,7 +1395,7 @@
       -webkit-appearance: none;
       margin: 0;
     }
-    .text-input::placeholder, .dropdown-input::placeholder, #intlPassengersInput::placeholder, #localPassengersInput::placeholder { color: var(--m-c8, #6b6b6b) !important; opacity: 1 !important; }
+    .text-input::placeholder, .dropdown-input::placeholder, #intlPassengersInput::placeholder, #localPassengersInput::placeholder { color: var(--m-c8, #6b6b6b) !important; opacity: 0.8 !important; }
     .route-container { background: rgba(var(--c10-rgb), 0.55) !important; border: var(--stroke) solid var(--line) !important; box-shadow: none !important; }
     .route-header { background: rgba(var(--m-c0-rgb, 90, 90, 90), 0.22) !important; border-bottom: var(--stroke) solid var(--line) !important; color: var(--ink) !important; }
     .route-row-header { background: rgba(var(--m-c0-rgb, 90, 90, 90), 0.08) !important; border-color: transparent !important; }
@@ -1539,6 +1539,16 @@
   #themeBtn:active i { transform:scale(.85); }
   #themeBtn b { position:absolute; top:10px; left:10px; width:8px; height:8px; border-radius:50%; opacity:0; pointer-events:none; }
   #themeBtn:focus-visible { outline:2px solid var(--c12); }
+  /* Lagoon buttons: #048ABF with white text */
+  html[data-mood="Lagoon"] #calculateBtn, html[data-mood="Lagoon"] #modalCopyBtn, html[data-mood="Lagoon"] #modalOkBtn, html[data-mood="Lagoon"] .ml-tick-btn, html[data-mood="Lagoon"] .remove-route-btn, html[data-mood="Lagoon"] .delete-charge-btn, html[data-mood="Lagoon"] .add-route-btn:hover { background:#048abf !important; border-color:#048abf !important; color:#fff !important; }
+  html[data-mood="Lagoon"] #calculateBtn:hover, html[data-mood="Lagoon"] #modalCopyBtn:hover, html[data-mood="Lagoon"] #modalOkBtn:hover, html[data-mood="Lagoon"] .ml-tick-btn:hover, html[data-mood="Lagoon"] .remove-route-btn:hover, html[data-mood="Lagoon"] .delete-charge-btn:hover { background:#03749f !important; border-color:#03749f !important; color:#fff !important; }
+  /* Lagoon #048ABF details: list hover bar, aircraft code/weight, popup close, active journey bar */
+  html[data-mood="Lagoon"] .dropdown-list li:hover { box-shadow:inset 4px 0 0 #048abf !important; }
+  html[data-mood="Lagoon"] .dropdown-list li .aircraft-code, html[data-mood="Lagoon"] .dropdown-list li .aircraft-weight { color:#048abf !important; }
+  html[data-mood="Lagoon"] .ml-close-btn, html[data-mood="Lagoon"] .ml-close-btn:hover { background:#048abf !important; color:#fff !important; }
+  html[data-mood="Lagoon"] .ml-close-btn svg { stroke:#fff !important; }
+  html[data-mood="Lagoon"] .route-row.active .route-row-header { box-shadow:inset 0 -2px 0 #048abf !important; }
+  html[data-mood="Lagoon"] #multipleLandingCheckbox:checked { background:#048abf !important; border-color:#048abf !important; }
   html.tp-anim *, html.tp-anim *::before, html.tp-anim *::after { transition: background-color .5s cubic-bezier(.4,0,.2,1), color .5s cubic-bezier(.4,0,.2,1), border-color .5s cubic-bezier(.4,0,.2,1), box-shadow .5s cubic-bezier(.4,0,.2,1), fill .5s cubic-bezier(.4,0,.2,1), stroke .5s cubic-bezier(.4,0,.2,1) !important; }
   @media (prefers-reduced-motion: reduce) { html.tp-anim *, html.tp-anim *::before, html.tp-anim *::after { transition:none !important; } }
   #multipleLandingCheckbox:not(:checked), #multipleLandingCheckbox:not(:checked):hover { border-color: var(--c0); }
@@ -5368,7 +5378,7 @@ ${htmlTable}
     ['Apricot',['#fff8f4','#fff8f4','#f6c79d','#852c0a','#e88747','#b8521d']],
     ['Matcha',['#f4fffc','#f4fffc','#91eaaf','#1f4b2c','#4d7111','#c3e956']],
     ]
-  ,'Derived': [['Slate', { base: '#282a36', strength: 'Forest', note: 'Hue from #282a36 with Forest light intensities.' }]]
+  ,'Derived': [['Slate', { base: '#282a36', strength: 'Forest', note: 'Hue from #282a36 with Forest light intensities.' }], ['Lagoon', { base: '#048abf', strength: 'Forest', soften: 0.6, note: 'Hue from #048abf with Forest light intensities.' }]]
   };
   var root = document.documentElement, KEY = 'fce-mood', btn = document.getElementById('themeBtn'), M = {};
   function rgb(h, s, l) { h = ((h % 360) + 360) % 360; var a = s * Math.min(l, 1 - l);
@@ -5378,7 +5388,7 @@ ${htmlTable}
   function readable(h, s, l, bg, min, dark) { var c = rgb(h, s, l); while (ratio(c, bg) < min && l > 0 && l < 1) { l += dark ? .01 : -.01; c = rgb(h, s, l); } return c; }
   function hex(v) { return '#' + v.map(function (n) { return ('0' + n.toString(16)).slice(-2); }).join(''); }
   function set(n, v) { ['--', '--m-'].forEach(function (p) { root.style.setProperty(p + n, hex(v)); root.style.setProperty(p + n + '-rgb', v.join(', ')); }); }
-  // Strength matching: each token keeps the exact luminance of the Original colour it replaces
+  // Strength matching: each token keeps the exact luminance of the base Sundial colour it replaces
   // (so contrast is the same), and takes its hue and colourfulness from the palette (OKLCH).
   function lin(x) { x /= 255; return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }
   function lch(v) { var r = lin(v[0]), g = lin(v[1]), b = lin(v[2]);
@@ -5401,7 +5411,10 @@ ${htmlTable}
     return ref.map(function (v, i) {
       var C = i >= 12 ? Math.max(q[1], .06) : (i == 1 || i == 2 || i == 6) ? q[1] * .45 :
               (i == 0 || i == 11 || (i >= 7 && i <= 9)) ? Math.min(q[1], .05) : q[1] * .8;
-      return atStrength(lum(v), C, q[2]); }); }
+      var out = atStrength(lum(v), C, q[2]);
+      // soften: mix surfaces, borders and accents toward white; text tokens (0, 7-9, 11) keep full strength
+      if (spec.soften && [0, 7, 8, 9, 11].indexOf(i) < 0) out = out.map(function (x) { return Math.round(x + (255 - x) * spec.soften); });
+      return out; }); }
   // p: page, card, border, text, secondary, accent, second border
   function custom(p) {
     var v = p.map(function (x) { return [1, 3, 5].map(function (i) { return parseInt(x.substr(i, 2), 16); }); });
@@ -5426,6 +5439,7 @@ ${htmlTable}
   function apply(name) {
     if (shown !== undefined && shown !== name) { root.classList.add('tp-anim'); void root.offsetWidth; clearTimeout(timer); timer = setTimeout(function () { root.classList.remove('tp-anim'); }, 600); }
     shown = name;
+    root.setAttribute('data-mood', name);
     var m = M[name];
     T.forEach(function (t, i) { ['--c', '--m-c'].forEach(function (p) { root.style.removeProperty(p + i); root.style.removeProperty(p + i + '-rgb'); }); });
     SV.forEach(function (x, i) { root.style.removeProperty('--svg' + i); });
@@ -5442,7 +5456,7 @@ ${htmlTable}
   }
   var order = [''], at = 0;
   Object.keys(G).forEach(function (k) { G[k].forEach(function (m) { M[m[0]] = m; order.push(m[0]); }); });
-  function show() { apply(order[at]); var name = order[at] || 'Original';
+  function show() { apply(order[at]); var name = order[at] || 'Sundial';
     btn.title = name; btn.setAttribute('aria-label', 'Theme: ' + name + '. Change theme'); }
   try { at = Math.max(0, order.indexOf(localStorage.getItem(KEY) || '')); } catch (e) {}
   show();
