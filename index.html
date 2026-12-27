@@ -1552,7 +1552,9 @@
   html.tp-anim *, html.tp-anim *::before, html.tp-anim *::after { transition: background-color .5s cubic-bezier(.4,0,.2,1), color .5s cubic-bezier(.4,0,.2,1), border-color .5s cubic-bezier(.4,0,.2,1), box-shadow .5s cubic-bezier(.4,0,.2,1), fill .5s cubic-bezier(.4,0,.2,1), stroke .5s cubic-bezier(.4,0,.2,1) !important; }
   @media (prefers-reduced-motion: reduce) { html.tp-anim *, html.tp-anim *::before, html.tp-anim *::after { transition:none !important; } }
   #multipleLandingCheckbox:not(:checked), #multipleLandingCheckbox:not(:checked):hover { border-color: var(--c0); }
-  </style>
+    .route-item:hover { background:linear-gradient(135deg, color-mix(in srgb, var(--rust) 20%, transparent) 0%, color-mix(in srgb, var(--rust) 10%, transparent) 100%) !important; border-color:color-mix(in srgb, var(--rust) 30%, transparent) !important; box-shadow:0 4px 15px color-mix(in srgb, var(--rust) 20%, transparent), inset 0 1px 0 rgba(var(--m-c2-rgb, 255, 255, 255), 0.3) !important; }
+  .route-item:active, .route-item.dragging { background:linear-gradient(135deg, color-mix(in srgb, var(--m-danger, #dc2626) 20%, transparent) 0%, color-mix(in srgb, var(--m-danger, #dc2626) 10%, transparent) 100%) !important; border-color:color-mix(in srgb, var(--m-danger, #dc2626) 30%, transparent) !important; box-shadow:0 4px 15px color-mix(in srgb, var(--m-danger, #dc2626) 20%, transparent), inset 0 1px 0 rgba(var(--m-c2-rgb, 255, 255, 255), 0.3) !important; transition-duration:0.1s !important; }
+</style>
 </head>
 <body>
 <div class="space" aria-hidden="true">
@@ -1646,7 +1648,7 @@
         </div>
         <button type="button" class="ml-close-btn journey-close" id="journeyCloseBtn" title="Close" aria-label="Close"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
         <div class="journey-info" id="journeyInfo" hidden>
-          <p>On waypoint input, if coordinates are used, should be entered in any of the following supported formats <b aria-hidden="true">|</b> <span>0653S03911E</span> <b aria-hidden="true">|</b> <span>06°53'S 039°11'E</span> <b aria-hidden="true">|</b> <span>6°53'16.82"S 39°11'33.77"E</span> <b aria-hidden="true">|</b> <span>-6.8880 39.2027</span> <b aria-hidden="true">|</b> <span>-6.8880, 39.2027</span> <b aria-hidden="true">|</b></p>
+          <p>On waypoint input, if coordinates are used, should be entered in any of the following supported formats: <span>0653S03911E</span>, <span>06°53'S 039°11'E</span>, <span>6°53'16.82"S 39°11'33.77"E</span>, <span>-6.8880 39.2027</span> or <span>-6.8880, 39.2027</span>.</p>
         </div>
         <div class="route-rows-container" id="routeRowsContainer" style="--journey-tabs-height: 0px;">
           <div class="route-row active" id="routeRow0">
@@ -5523,11 +5525,15 @@ ${htmlTable}
   .journey-info > p.fmt { display:flex; flex-wrap:wrap; justify-content:space-between; column-gap:0.3em; }
   html[data-mood="Lagoon"] .journey-info b { color:#048abf; }
   .journey-info span { white-space:nowrap; display:inline-block; }
+  .journey-info > p { line-height:1.7; }
   .journey-info[hidden] { display:none; }
   .journey-info > p { width:100%; max-width:34.5em; margin:0 auto; }
   .route-container.info-open { position:relative; }
-  .route-container.info-open > .route-header, .route-container.info-open > .route-header *, .route-container.info-open > .route-rows-container, .route-container.info-open > .route-rows-container * { visibility:hidden !important; }
+
   .route-container > .journey-close { display:none; }
+  .route-container.info-open > .route-header, .route-container.info-open > .route-rows-container { visibility:hidden !important; opacity:0 !important; transition:opacity 0.1s linear, visibility 0s linear 0.1s !important; }
+  .route-container.info-open > .journey-info { animation:infoIn 0.1s linear; }
+  @keyframes infoIn { from { opacity:0; } }
   .route-container.info-open > .journey-close { display:flex; }
   .journey-info b { color:var(--rust); font-weight:700; }
   html[data-mood="Lagoon"] .journey-info b { color:#048abf; }
