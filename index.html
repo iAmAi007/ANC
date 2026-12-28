@@ -1681,7 +1681,7 @@
       </div>
       <div class="form-row">
         <label class="no-emboss">Distance</label>
-        <input type="number" class="text-input" id="distanceInput" placeholder="" step="any" value="">
+        <input type="text" inputmode="text" autocomplete="off" class="text-input" id="distanceInput" placeholder="" value="">
       </div>
     </div>
 
@@ -3566,7 +3566,7 @@
     const activeRow = routeRows.find(row => row.id === activeRouteRowId);
     if (activeRow) {
       const distance = calculateRouteDistanceForRow(activeRow.waypoints);
-      distanceField.value = distance.km.toFixed(1);
+      distanceField.value = distance.km.toFixed(1) + ' Km';
     } else {
       distanceField.value = '';
     }
@@ -3593,7 +3593,7 @@
 
   function calculateANC() {
     const mtowValue = mtowField.value.trim();
-    const mtow = parseFloat(mtowValue.replace(' Tonnes', ''));
+    const mtow = parseFloat(mtowValue.replace(/,/g, ''));
 
     if (isNaN(mtow) || mtow <= 0) {
       return "NIL";
@@ -3608,7 +3608,7 @@
 
     // Use manually entered distance if available, otherwise calculate from waypoints
     if (distanceManuallyEntered) {
-      const manualDistance = parseFloat(distanceField.value.trim());
+      const manualDistance = parseFloat(distanceField.value.replace(/,/g, ''));
       if (!isNaN(manualDistance) && manualDistance > 0) {
         const wf = Math.sqrt(mtow / 50);
         const df = manualDistance / 100;
@@ -3656,7 +3656,7 @@
 
   function calculateSTLF() {
     const mtowValue = mtowField.value.trim();
-    const mtow = parseFloat(mtowValue.replace(' Tonnes', ''));
+    const mtow = parseFloat(mtowValue.replace(/,/g, ''));
 
     if (isNaN(mtow) || mtow <= 0) {
       return "NIL";
@@ -3687,7 +3687,7 @@
 
   function calculateLDG() {
     const mtowValue = mtowField.value.trim();
-    const mtow = parseFloat(mtowValue.replace(' Tonnes', ''));
+    const mtow = parseFloat(mtowValue.replace(/,/g, ''));
     const rate = parseFloat(rateInput.value);
     
     if (isNaN(mtow) || isNaN(rate) || mtow <= 0) {
@@ -3708,7 +3708,7 @@
 
   function calculateNLDG() {
     const mtowValue = mtowField.value.trim();
-    const mtow = parseFloat(mtowValue.replace(' Tonnes', ''));
+    const mtow = parseFloat(mtowValue.replace(/,/g, ''));
     const rate = parseFloat(rateInput.value);
     
     if (isNaN(mtow) || isNaN(rate) || mtow <= 0) {
@@ -3732,7 +3732,7 @@
 
   function calculateNTKOF() {
     const mtowValue = mtowField.value.trim();
-    const mtow = parseFloat(mtowValue.replace(' Tonnes', ''));
+    const mtow = parseFloat(mtowValue.replace(/,/g, ''));
     const rate = parseFloat(rateInput.value);
     
     if (isNaN(mtow) || isNaN(rate) || mtow <= 0) {
@@ -3768,7 +3768,7 @@
 
   function calculatePKG() {
     const mtowValue = mtowField.value.trim();
-    const mtow = parseFloat(mtowValue.replace(' Tonnes', ''));
+    const mtow = parseFloat(mtowValue.replace(/,/g, ''));
     const arrivalVal = arrivalDateTime.value;
     const departureVal = departureDateTime.value;
     
@@ -4478,7 +4478,7 @@
           const parts = ac.display.match(/^(\S+)\s+(.+)\s+\(([^)]+)\)$/);
           const displayValue = parts ? `${parts[1]} ${parts[2]}` : ac.display;
           aircraftInput.value = displayValue;
-          mtowField.value = ac.mtowValue;
+          mtowField.value = formatMtow(ac.mtowValue || '');
           aircraftInput.dataset.selected = ac.display;
           toggleClearButton(); // Show clear button after selection
           closeAllDropdownsExcept(null);
@@ -4715,8 +4715,48 @@
   // Detect manual distance input
   distanceField.addEventListener('input', () => {
     distanceManuallyEntered = true;
+    // Metres convert as soon as "m" follows the figure; the rest of "metres" is then ignored
+    distanceField.value = distanceField.value.replace(/( Km)[etrs]+$/i, '$1');
+    const metres = distanceField.value.replace(/,/g, '').match(/^\s*(\d*\.?\d+)\s*m$/i);
+    if (metres) distanceField.value = Number((parseFloat(metres[1]) / 1000).toFixed(6)) + ' Km';
+    // Any letter case: NM is converted to Km, and Km is rewritten as "Km"
+    const entry = distanceField.value.replace(/,/g, '').match(/^\s*(\d*\.?\d+)\s*(nm|km)\s*$/i);
+    if (entry) {
+      distanceField.value = entry[2].toLowerCase() === 'nm'
+        ? Number((parseFloat(entry[1]) * 1.852).toFixed(3)) + ' Km'
+        : entry[1] + ' Km';
+    }
   });
   
+  // MTOW is held in Tonnes: KG entries (any case) are converted, 1 Kg = 0.001 Tonne
+  function formatMtow(text) {
+    const entry = text.replace(/,/g, '').match(/^\s*(\d*\.?\d+)\s*(kgs*|lbs*|pounds*|t|tonnes*)?\s*$/i);
+    if (!entry) return text;
+    const unit = (entry[2] || '').toLowerCase();
+    const factor = /^kg/.test(unit) ? 0.001 : /^(lb|pound)/.test(unit) ? 0.00045359237 : 1; // 1 lb = 0.45359237 Kg
+    const tonnes = Number((parseFloat(entry[1]) * factor).toFixed(6));
+    return tonnes + (tonnes === 1 ? ' Tonne' : ' Tonnes');
+  }
+  // Convert as soon as "kg" is typed; tidy other entries on leaving the field
+  mtowField.addEventListener('input', () => {
+    // Letters typed after a conversion (the "s" of "pounds", "lbs") are ignored
+    const extra = mtowField.value.match(/^([\d.]+) Tonnes*$/i);
+    if (extra) mtowField.value = extra[1] + (parseFloat(extra[1]) === 1 ? ' Tonne' : ' Tonnes');
+    if (/(kg|lb|pound)\s*$/i.test(mtowField.value)) mtowField.value = formatMtow(mtowField.value);
+  });
+  mtowField.addEventListener('change', () => {
+    mtowField.value = formatMtow(mtowField.value);
+  });
+
+  // A number typed without a unit gets "Km" when the user leaves the field
+  distanceField.addEventListener('change', () => {
+    const bare = distanceField.value.replace(/,/g, '').match(/^\s*(\d*\.?\d+)\s*$/);
+    if (bare) distanceField.value = bare[1] + ' Km';
+    // Metres wait until the field is left, so "m" is not mistaken for the start of "metres"
+    const metres = distanceField.value.replace(/,/g, '').match(/^\s*(\d*\.?\d+)\s*(m|metres?|meters?)\s*$/i);
+    if (metres) distanceField.value = Number((parseFloat(metres[1]) / 1000).toFixed(6)) + ' Km';
+  });
+
   clearBtn.addEventListener('click', () => {
     aircraftInput.value = '';
     waypointInput.value = '';
@@ -5568,9 +5608,9 @@ ${htmlTable}
 <div id="locGate" role="dialog" aria-modal="true" aria-labelledby="locTitle" style="position:fixed;inset:0;z-index:2147483647;background:var(--c1);color:var(--c0);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center">
   <div style="max-width:420px">
     <h2 id="locTitle">Where in the world are you?</h2>
-    <p id="locMsg" role="status" style="margin:12px 0 20px">Every visitor comes from somewhere. Help us discover how far our community reaches.</p>
+    <p id="locMsg" role="status" style="margin:12px 0 20px">People open this app from all sorts of places. Put yours on the map.</p>
     <button id="locBtn" type="button" style="padding:0.75rem 1.5rem;border:0;outline:none;border-radius:50px;background:var(--c12);color:var(--on-accent);font-size:0.9rem;font-weight:500;cursor:pointer">Share location and continue</button>
-    <p style="margin-top:20px;font-size:13px">We collect only your approximate location (about 1 km) and visit time. Only the site owner can see them</p>
+    <p style="margin-top:20px;font-size:13px">We save only your approximate location (about 1 km) and visit time. Only the site owner can see them.</p>
   </div>
 </div>
 <script>
