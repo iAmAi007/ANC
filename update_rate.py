@@ -32,18 +32,42 @@ def parse(text):
 def main():
     found = []
     for n in (1, 2, 3):
-        for url in links(get(f"{PAGE}?page={n}").text):
-            info = parse(" ".join(p.extract_text() for p in PdfReader(io.BytesIO(get(url).content)).pages))
+        try:
+            page = get(f"{PAGE}?page={n}").text
+        except requests.RequestException as e:
+            if n == 1:
+                raise
+            print(f"Skipped listing page {n}: {e}")
+            continue
+        for url in links(page):
+            try:
+                info = parse(" ".join(p.extract_text() for p in PdfReader(io.BytesIO(get(url).content)).pages))
+            except Exception as e:  # one broken PDF must not stop the update
+                print(f"Skipped {url}: {e}")
+                continue
             if info:
                 name = unquote(url).rsplit("/", 1)[-1]
                 info["file"] = re.sub(r"^en-\d+-|\.pdf$", "", name)
                 info["url"] = url
                 found.append(info)
-    today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=3)).date().isoformat()
-    started = [f for f in found if f["from"] <= today]
-    if not started:
+    if not found:
         sys.exit("No readable Exchange Rate supplement found; rate.json left unchanged.")
-    best = max(started, key=lambda f: (f["from"], f["to"]))
+    try:
+        with open("rate.json") as f:
+            old = json.load(f)
+        found += [r for r in (old, old.pop("next", None)) if r and r["from"] not in {x["from"] for x in found}]
+    except (OSError, ValueError):
+        pass
+    today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=3)).date().isoformat()
+    key = lambda f: (f["from"], f["to"])
+    started = [f for f in found if f["from"] <= today]
+    upcoming = [f for f in found if f["from"] > today]
+    if not started:
+        sys.exit("No rate in force yet; rate.json left unchanged.")
+    best = dict(max(started, key=key))
+    if upcoming:
+        # published early, so the page can switch over at midnight on the start date
+        best["next"] = min(upcoming, key=key)
     with open("rate.json", "w") as out:
         json.dump(best, out, indent=2)
     print(best)
